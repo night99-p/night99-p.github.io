@@ -1,1190 +1,2153 @@
 <!DOCTYPE html>
-<html lang="ru" data-theme="light">
+<html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
-<title>Nickify — Твой ник. Твой стиль.</title>
-<style>
-  :root {
-    --bg: #ffffff;
-    --bg-secondary: #f5f5f7;
-    --bg-elevated: #ffffff;
-    --text: #1d1d1f;
-    --text-secondary: #6e6e73;
-    --text-tertiary: #86868b;
-    --border: rgba(0, 0, 0, 0.08);
-    --border-strong: rgba(0, 0, 0, 0.14);
-    --card-bg: #ffffff;
-    --card-hover: #fafafa;
-    --accent: #0071e3;
-    --accent-soft: rgba(0, 113, 227, 0.12);
-    --nav-bg: rgba(255, 255, 255, 0.72);
-    --shadow: 0 4px 24px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.04);
-    --shadow-hover: 0 12px 40px rgba(0, 0, 0, 0.08), 0 2px 8px rgba(0, 0, 0, 0.04);
-    --ease: cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  [data-theme="dark"] {
-    --bg: #000000;
-    --bg-secondary: #0a0a0a;
-    --bg-elevated: #1d1d1f;
-    --text: #f5f5f7;
-    --text-secondary: #a1a1a6;
-    --text-tertiary: #86868b;
-    --border: rgba(255, 255, 255, 0.1);
-    --border-strong: rgba(255, 255, 255, 0.2);
-    --card-bg: #1d1d1f;
-    --card-hover: #252527;
-    --accent: #2997ff;
-    --accent-soft: rgba(41, 151, 255, 0.15);
-    --nav-bg: rgba(10, 10, 10, 0.72);
-    --shadow: 0 4px 24px rgba(0, 0, 0, 0.3), 0 1px 3px rgba(0, 0, 0, 0.4);
-    --shadow-hover: 0 12px 40px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.3);
-  }
-
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  html {
-    scroll-behavior: smooth;
-    -webkit-text-size-adjust: 100%;
-  }
-
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    line-height: 1.5;
-    font-weight: 400;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    transition: background-color 0.4s var(--ease), color 0.4s var(--ease);
-    overflow-x: hidden;
-  }
-
-  /* ============ NAV ============ */
-  .nav {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    z-index: 100;
-    height: 52px;
-    background: var(--nav-bg);
-    -webkit-backdrop-filter: saturate(180%) blur(20px);
-    backdrop-filter: saturate(180%) blur(20px);
-    border-bottom: 0.5px solid var(--border);
-    transition: background-color 0.4s var(--ease), border-color 0.4s var(--ease);
-  }
-
-  .nav-inner {
-    max-width: 1200px;
-    margin: 0 auto;
-    height: 100%;
-    padding: 0 24px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 24px;
-  }
-
-  .brand {
-    font-size: 18px;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    color: var(--text);
-    text-decoration: none;
-    white-space: nowrap;
-  }
-
-  .nav-links {
-    display: flex;
-    align-items: center;
-    gap: 32px;
-    flex: 1;
-    justify-content: center;
-  }
-
-  .nav-links a {
-    color: var(--text-secondary);
-    text-decoration: none;
-    font-size: 14px;
-    font-weight: 400;
-    transition: color 0.2s ease;
-    white-space: nowrap;
-  }
-
-  .nav-links a:hover {
-    color: var(--text);
-  }
-
-  .nav-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .icon-btn {
-    background: transparent;
-    border: none;
-    color: var(--text);
-    cursor: pointer;
-    padding: 8px;
-    border-radius: 10px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    transition: background-color 0.2s ease, transform 0.2s var(--ease);
-    font-size: 15px;
-    gap: 6px;
-  }
-
-  .icon-btn:hover {
-    background: var(--bg-secondary);
-  }
-
-  .icon-btn:active {
-    transform: scale(0.94);
-  }
-
-  .fav-nav-btn {
-    font-size: 14px;
-    padding: 8px 12px;
-    gap: 6px;
-  }
-
-  .fav-count {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 18px;
-    height: 18px;
-    padding: 0 5px;
-    border-radius: 9px;
-    background: var(--bg-secondary);
-    color: var(--text-secondary);
-    font-size: 11px;
-    font-weight: 600;
-    transition: background 0.3s ease, color 0.3s ease;
-  }
-
-  .fav-nav-btn.has-items .fav-count {
-    background: var(--text);
-    color: var(--bg);
-  }
-
-  @media (max-width: 720px) {
-    .nav-links { display: none; }
-    .nav-inner { padding: 0 16px; }
-  }
-
-  /* ============ HERO ============ */
-  .hero {
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 120px 24px 80px;
-    text-align: center;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .hero-title {
-    font-size: clamp(2.75rem, 8vw, 6.5rem);
-    font-weight: 600;
-    letter-spacing: -0.045em;
-    line-height: 1.02;
-    color: var(--text);
-    margin-bottom: 20px;
-    opacity: 0;
-    transform: translateY(24px);
-    animation: rise 1s var(--ease) 0.1s forwards;
-  }
-
-  .hero-sub {
-    font-size: clamp(1.05rem, 2.2vw, 1.5rem);
-    font-weight: 400;
-    color: var(--text-secondary);
-    letter-spacing: -0.01em;
-    max-width: 620px;
-    margin-bottom: 48px;
-    opacity: 0;
-    transform: translateY(20px);
-    animation: rise 1s var(--ease) 0.25s forwards;
-  }
-
-  @keyframes rise {
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  .input-wrap {
-    width: 100%;
-    max-width: 620px;
-    position: relative;
-    opacity: 0;
-    transform: translateY(20px);
-    animation: rise 1s var(--ease) 0.4s forwards;
-  }
-
-  .nick-input {
-    width: 100%;
-    height: 64px;
-    padding: 0 28px;
-    font-size: 19px;
-    font-weight: 400;
-    letter-spacing: -0.01em;
-    color: var(--text);
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-strong);
-    border-radius: 32px;
-    outline: none;
-    transition: border-color 0.3s var(--ease), box-shadow 0.3s var(--ease), background 0.4s var(--ease);
-    font-family: inherit;
-    text-align: center;
-  }
-
-  .nick-input::placeholder {
-    color: var(--text-tertiary);
-    font-weight: 400;
-  }
-
-  .nick-input:focus {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 4px var(--accent-soft);
-  }
-
-  .demo-samples {
-    margin-top: 48px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    justify-content: center;
-    opacity: 0;
-    animation: rise 1s var(--ease) 0.55s forwards;
-    transition: opacity 0.4s var(--ease);
-  }
-
-  .demo-samples.hidden {
-    opacity: 0;
-    pointer-events: none;
-    height: 0;
-    margin: 0;
-    overflow: hidden;
-  }
-
-  .demo-pill {
-    padding: 12px 22px;
-    background: var(--bg-elevated);
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    font-size: 15px;
-    font-weight: 500;
-    color: var(--text);
-    box-shadow: var(--shadow);
-    opacity: 0;
-    transform: translateY(16px);
-    animation: rise 0.9s var(--ease) forwards;
-    white-space: nowrap;
-    transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
-  }
-
-  .demo-pill:nth-child(1) { animation-delay: 0.7s; }
-  .demo-pill:nth-child(2) { animation-delay: 0.85s; }
-  .demo-pill:nth-child(3) { animation-delay: 1s; }
-
-  .demo-pill:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-hover);
-  }
-
-  /* ============ SECTION HEADERS ============ */
-  .section {
-    padding: 100px 24px;
-    max-width: 1200px;
-    margin: 0 auto;
-  }
-
-  .section-label {
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--accent);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    margin-bottom: 12px;
-    text-align: center;
-  }
-
-  .section-title {
-    font-size: clamp(2rem, 5vw, 3.75rem);
-    font-weight: 600;
-    letter-spacing: -0.035em;
-    line-height: 1.08;
-    text-align: center;
-    color: var(--text);
-    margin-bottom: 20px;
-  }
-
-  .section-desc {
-    font-size: 1.0625rem;
-    color: var(--text-secondary);
-    text-align: center;
-    max-width: 560px;
-    margin: 0 auto 56px;
-    line-height: 1.5;
-  }
-
-  /* ============ CATEGORY FILTER ============ */
-  .categories {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    justify-content: center;
-    margin-bottom: 48px;
-  }
-
-  .cat-btn {
-    padding: 9px 18px;
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--text-secondary);
-    background: transparent;
-    border: 1px solid var(--border-strong);
-    border-radius: 999px;
-    cursor: pointer;
-    transition: all 0.3s var(--ease);
-    font-family: inherit;
-    letter-spacing: -0.005em;
-  }
-
-  .cat-btn:hover {
-    color: var(--text);
-    border-color: var(--text-tertiary);
-  }
-
-  .cat-btn.active {
-    background: var(--text);
-    color: var(--bg);
-    border-color: var(--text);
-  }
-
-  /* ============ RESULTS GRID ============ */
-  .results-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-    gap: 16px;
-  }
-
-  .result-card {
-    background: var(--card-bg);
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    padding: 26px 24px;
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    position: relative;
-    transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease), border-color 0.3s ease, background 0.4s var(--ease);
-    opacity: 0;
-    transform: translateY(16px);
-    animation: cardIn 0.6s var(--ease) forwards;
-  }
-
-  @keyframes cardIn {
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  .result-card:hover {
-    transform: translateY(-3px);
-    box-shadow: var(--shadow-hover);
-    border-color: var(--border-strong);
-  }
-
-  .nickname-text {
-    font-size: 21px;
-    font-weight: 500;
-    letter-spacing: -0.01em;
-    line-height: 1.3;
-    color: var(--text);
-    word-break: break-word;
-    min-height: 28px;
-    flex: 1;
-  }
-
-  .card-footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
-
-  .style-label {
-    font-size: 12px;
-    font-weight: 500;
-    color: var(--text-tertiary);
-    letter-spacing: 0.02em;
-    text-transform: uppercase;
-  }
-
-  .card-actions {
-    display: flex;
-    gap: 4px;
-  }
-
-  .action-btn {
-    background: transparent;
-    border: none;
-    cursor: pointer;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--text-secondary);
-    transition: background 0.2s ease, color 0.2s ease, transform 0.15s var(--ease);
-    font-size: 15px;
-    font-family: inherit;
-  }
-
-  .action-btn:hover {
-    background: var(--bg-secondary);
-    color: var(--text);
-  }
-
-  .action-btn:active {
-    transform: scale(0.88);
-  }
-
-  .action-btn.fav-active {
-    color: #ff3b5c;
-  }
-
-  .action-btn.copied {
-    color: #34c759;
-  }
-
-  .action-btn svg {
-    width: 16px;
-    height: 16px;
-    stroke-width: 2;
-    fill: none;
-    stroke: currentColor;
-    transition: all 0.2s ease;
-  }
-
-  .action-btn.copied svg {
-    stroke: currentColor;
-  }
-
-  /* ============ EMPTY STATE ============ */
-  .empty-state {
-    text-align: center;
-    padding: 60px 20px;
-    color: var(--text-tertiary);
-    font-size: 15px;
-    grid-column: 1 / -1;
-  }
-
-  .empty-state-icon {
-    font-size: 32px;
-    margin-bottom: 16px;
-    opacity: 0.4;
-  }
-
-  /* ============ SCROLL REVEAL ============ */
-  .reveal {
-    opacity: 0;
-    transform: translateY(24px);
-    transition: opacity 0.9s var(--ease), transform 0.9s var(--ease);
-  }
-
-  .reveal.visible {
-    opacity: 1;
-    transform: translateY(0);
-  }
-
-  /* ============ MODAL ============ */
-  .modal-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.4);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
-    z-index: 200;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 24px;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.3s var(--ease);
-  }
-
-  .modal-overlay.open {
-    opacity: 1;
-    pointer-events: auto;
-  }
-
-  .modal {
-    background: var(--bg-elevated);
-    border-radius: 24px;
-    width: 100%;
-    max-width: 520px;
-    max-height: 80vh;
-    display: flex;
-    flex-direction: column;
-    transform: scale(0.96) translateY(8px);
-    transition: transform 0.4s var(--ease);
-    box-shadow: 0 40px 100px rgba(0, 0, 0, 0.2);
-    border: 1px solid var(--border);
-  }
-
-  .modal-overlay.open .modal {
-    transform: scale(1) translateY(0);
-  }
-
-  .modal-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 24px 28px 16px;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .modal-header h2 {
-    font-size: 22px;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-  }
-
-  .modal-close {
-    background: var(--bg-secondary);
-    border: none;
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    cursor: pointer;
-    color: var(--text-secondary);
-    font-size: 16px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: background 0.2s ease;
-  }
-
-  .modal-close:hover {
-    background: var(--border-strong);
-  }
-
-  .modal-body {
-    padding: 16px 20px 24px;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .fav-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 14px 16px;
-    border-radius: 14px;
-    background: var(--bg-secondary);
-    transition: background 0.2s ease;
-  }
-
-  .fav-item-text {
-    font-size: 16px;
-    font-weight: 500;
-    color: var(--text);
-    word-break: break-all;
-    flex: 1;
-  }
-
-  .fav-empty {
-    text-align: center;
-    padding: 40px 20px;
-    color: var(--text-tertiary);
-    font-size: 15px;
-  }
-
-  /* ============ FOOTER ============ */
-  footer {
-    border-top: 1px solid var(--border);
-    padding: 40px 24px;
-    text-align: center;
-    color: var(--text-tertiary);
-    font-size: 13px;
-    background: var(--bg-secondary);
-  }
-
-  footer p + p {
-    margin-top: 8px;
-  }
-
-  /* ============ FEATURES ============ */
-  .features-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 20px;
-    margin-top: 40px;
-  }
-
-  .feature-card {
-    padding: 32px 28px;
-    background: var(--bg-secondary);
-    border-radius: 20px;
-    transition: transform 0.4s var(--ease), background 0.4s var(--ease);
-  }
-
-  .feature-card:hover {
-    transform: translateY(-2px);
-  }
-
-  .feature-icon {
-    font-size: 26px;
-    margin-bottom: 16px;
-    display: block;
-    opacity: 0.85;
-  }
-
-  .feature-card h3 {
-    font-size: 19px;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    margin-bottom: 8px;
-    color: var(--text);
-  }
-
-  .feature-card p {
-    font-size: 14.5px;
-    color: var(--text-secondary);
-    line-height: 1.5;
-  }
-
-  /* ============ RESPONSIVE ============ */
-  @media (max-width: 720px) {
-    .hero {
-      padding: 100px 20px 60px;
-      min-height: auto;
-      padding-top: 120px;
-      padding-bottom: 80px;
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>SCP Foundation — Secure. Contain. Protect.</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    /* ========== ГЛОБАЛЬНЫЕ СТИЛИ ========== */
+    :root {
+      --bg: #0a0a0a;
+      --bg-panel: #111113;
+      --bg-card: #17171a;
+      --bg-hover: #1e1e24;
+      --border: #2a2a30;
+      --border-light: #3a3a44;
+      --text: #c8c8d0;
+      --text-dim: #7a7a88;
+      --text-bright: #e8e8f0;
+      --red: #b81c1c;
+      --red-bright: #e02020;
+      --red-dim: #6a1010;
+      --amber: #b8860b;
+      --green: #2e7d32;
+      --blue: #1565c0;
+      --purple: #6a1b9a;
+      --font-mono: 'Courier New', 'Consolas', 'Monaco', monospace;
+      --font-sans: 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+      --shadow: 0 0 20px rgba(0,0,0,0.8);
     }
-    .hero-title { font-size: clamp(2.5rem, 11vw, 3.5rem); }
-    .hero-sub { font-size: 1.05rem; margin-bottom: 36px; }
-    .nick-input { height: 58px; font-size: 17px; padding: 0 22px; }
-    .demo-pill { font-size: 13.5px; padding: 10px 18px; }
-    .section { padding: 72px 20px; }
-    .section-desc { margin-bottom: 40px; }
-    .results-grid {
-      grid-template-columns: 1fr;
-      gap: 12px;
-    }
-    .result-card { padding: 22px 20px; }
-    .nickname-text { font-size: 19px; }
-    .modal { max-height: 85vh; }
-  }
 
-  /* Prevent FOUC on animation delays */
-  .no-anim * { animation: none !important; transition: none !important; }
-</style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.6;
+      overflow-x: hidden;
+      min-height: 100vh;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--red-dim); }
+
+    /* ========== ЗАГРУЗОЧНЫЙ ЭКРАН ========== */
+    #boot-screen {
+      position: fixed; inset: 0; z-index: 9999;
+      background: #000;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-family: var(--font-mono);
+      transition: opacity 0.8s;
+    }
+    #boot-screen.hidden { opacity: 0; pointer-events: none; }
+    .boot-logo {
+      font-size: 48px; font-weight: bold; letter-spacing: 8px;
+      color: var(--text-bright); margin-bottom: 8px;
+      text-shadow: 0 0 20px rgba(184,28,28,0.5);
+    }
+    .boot-sub {
+      font-size: 12px; letter-spacing: 6px; color: var(--red);
+      margin-bottom: 40px;
+    }
+    .boot-log {
+      width: 90%; max-width: 600px; height: 200px;
+      background: #050505; border: 1px solid var(--border);
+      padding: 16px; font-size: 12px; color: #4a4;
+      overflow-y: auto; white-space: pre-wrap;
+      line-height: 1.5;
+    }
+    .boot-log .warn { color: var(--amber); }
+    .boot-log .err { color: var(--red-bright); }
+    .boot-log .ok { color: #4a4; }
+    .boot-progress {
+      width: 90%; max-width: 600px; height: 3px;
+      background: var(--border); margin-top: 20px; border-radius: 2px;
+      overflow: hidden;
+    }
+    .boot-progress-bar {
+      height: 100%; width: 0%; background: var(--red);
+      transition: width 0.3s;
+    }
+
+    /* ========== ОСНОВНОЙ ИНТЕРФЕЙС ========== */
+    #app { display: none; }
+    #app.visible { display: block; }
+
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(10,10,10,0.95);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      padding: 0 20px;
+      height: 60px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .header-left { display: flex; align-items: center; gap: 16px; }
+    .header-logo {
+      font-family: var(--font-mono); font-size: 18px; font-weight: bold;
+      letter-spacing: 4px; color: var(--text-bright);
+      cursor: pointer; display: flex; align-items: center; gap: 8px;
+    }
+    .header-logo span { color: var(--red); }
+    .header-logo svg { width: 24px; height: 24px; }
+    .header-status {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 11px; font-family: var(--font-mono); color: var(--text-dim);
+    }
+    .status-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--green); animation: pulse 2s infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+    .header-right { display: flex; align-items: center; gap: 12px; }
+    .clearance-badge {
+      font-family: var(--font-mono); font-size: 11px;
+      padding: 4px 10px; border: 1px solid var(--red-dim);
+      color: var(--red); letter-spacing: 2px;
+    }
+
+    nav {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 0 20px;
+      display: flex; gap: 0; overflow-x: auto;
+      scrollbar-width: none;
+    }
+    nav::-webkit-scrollbar { display: none; }
+    .nav-btn {
+      background: none; border: none; color: var(--text-dim);
+      font-family: var(--font-mono); font-size: 12px;
+      padding: 12px 18px; cursor: pointer;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap; transition: all 0.2s;
+      letter-spacing: 1px;
+    }
+    .nav-btn:hover { color: var(--text-bright); background: var(--bg-hover); }
+    .nav-btn.active { color: var(--red); border-bottom-color: var(--red); }
+
+    .content { max-width: 1200px; margin: 0 auto; padding: 24px 20px 80px; }
+
+    /* ========== ОБЩИЕ КОМПОНЕНТЫ ========== */
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .panel-title {
+      font-family: var(--font-mono); font-size: 13px;
+      color: var(--red); letter-spacing: 2px;
+      margin-bottom: 16px; padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      text-transform: uppercase;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; }
+    @media(max-width:768px){
+      .grid-2,.grid-3,.grid-4 { grid-template-columns: 1fr; }
+    }
+
+    .stat-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 16px; text-align: center;
+    }
+    .stat-value {
+      font-family: var(--font-mono); font-size: 28px;
+      font-weight: bold; color: var(--text-bright);
+    }
+    .stat-label {
+      font-size: 11px; color: var(--text-dim);
+      text-transform: uppercase; letter-spacing: 1px; margin-top: 4px;
+    }
+    .stat-value.red { color: var(--red-bright); }
+    .stat-value.amber { color: var(--amber); }
+    .stat-value.green { color: #4a4; }
+
+    .btn {
+      background: var(--bg-card); border: 1px solid var(--border);
+      color: var(--text); font-family: var(--font-mono);
+      font-size: 12px; padding: 8px 16px; cursor: pointer;
+      letter-spacing: 1px; transition: all 0.2s;
+    }
+    .btn:hover { background: var(--bg-hover); border-color: var(--red-dim); color: var(--text-bright); }
+    .btn-primary {
+      background: var(--red-dim); border-color: var(--red);
+      color: var(--text-bright);
+    }
+    .btn-primary:hover { background: var(--red); }
+    .btn-sm { padding: 4px 8px; font-size: 10px; }
+
+    input, select {
+      background: var(--bg-card); border: 1px solid var(--border);
+      color: var(--text); font-family: var(--font-mono);
+      font-size: 12px; padding: 8px 12px; outline: none;
+      border-radius: 2px;
+    }
+    input:focus, select:focus { border-color: var(--red-dim); }
+
+    .tag {
+      display: inline-block; font-family: var(--font-mono);
+      font-size: 10px; padding: 2px 8px;
+      border: 1px solid var(--border-light); color: var(--text-dim);
+      letter-spacing: 1px; text-transform: uppercase;
+    }
+    .tag.keter { border-color: var(--red); color: var(--red); }
+    .tag.euclid { border-color: var(--amber); color: var(--amber); }
+    .tag.safe { border-color: #4a4; color: #4a4; }
+    .tag.thaumiel { border-color: var(--purple); color: #c39bd3; }
+    .tag.apollyon { border-color: #ff0000; color: #ff0000; }
+    .tag.neutralized { border-color: #555; color: #888; }
+    .tag.explained { border-color: var(--blue); color: #64b5f6; }
+
+    /* ========== КАТАЛОГ SCP ========== */
+    .scp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+    .scp-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 0; cursor: pointer;
+      transition: all 0.25s; overflow: hidden;
+      display: flex; flex-direction: column;
+      position: relative;
+    }
+    .scp-card:hover {
+      border-color: var(--red-dim);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+    }
+    .scp-card-img {
+      height: 160px; background: #050505;
+      position: relative; overflow: hidden;
+      border-bottom: 1px solid var(--border);
+    }
+    .scp-card-img svg { width: 100%; height: 100%; display: block; }
+    .scp-card-img .overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, transparent 40%, rgba(0,0,0,0.9));
+    }
+    .scp-card-body { padding: 14px; flex: 1; display: flex; flex-direction: column; }
+    .scp-card-num {
+      font-family: var(--font-mono); font-size: 16px;
+      font-weight: bold; color: var(--text-bright); letter-spacing: 1px;
+    }
+    .scp-card-name {
+      font-size: 13px; color: var(--text-dim); margin: 4px 0 10px;
+      flex: 1;
+    }
+    .scp-card-meta { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .fav-btn {
+      position: absolute; top: 8px; right: 8px; z-index: 2;
+      background: rgba(0,0,0,0.7); border: 1px solid var(--border);
+      color: var(--text-dim); cursor: pointer; font-size: 16px;
+      width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s;
+    }
+    .fav-btn:hover { color: var(--amber); border-color: var(--amber); }
+    .fav-btn.active { color: var(--amber); border-color: var(--amber); background: rgba(184,134,11,0.2); }
+
+    /* ========== ДОСЬЕ ========== */
+    .dossier { animation: fadeIn 0.3s; }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
+    .dossier-header {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      margin-bottom: 20px; flex-wrap: wrap; gap: 12px;
+    }
+    .dossier-title {
+      font-family: var(--font-mono); font-size: 24px;
+      font-weight: bold; color: var(--text-bright);
+    }
+    .dossier-sub { font-size: 13px; color: var(--text-dim); margin-top: 4px; }
+    .dossier-section {
+      margin-bottom: 20px; padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .dossier-section:last-child { border-bottom: none; }
+    .dossier-section h3 {
+      font-family: var(--font-mono); font-size: 12px;
+      color: var(--red); letter-spacing: 2px;
+      text-transform: uppercase; margin-bottom: 10px;
+    }
+    .dossier-section p { margin-bottom: 8px; color: var(--text); }
+    .dossier-section ul { padding-left: 18px; margin: 8px 0; }
+    .dossier-section li { margin-bottom: 4px; }
+
+    .redacted {
+      background: #000; color: transparent;
+      padding: 0 4px; cursor: pointer; user-select: none;
+      border-radius: 2px; transition: all 0.2s;
+      display: inline-block;
+    }
+    .redacted:hover { background: var(--red-dim); color: var(--text); }
+    .redacted.revealed { background: transparent; color: var(--amber); }
+
+    .image-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px,1fr)); gap: 12px; }
+    .image-thumb {
+      background: var(--bg-card); border: 1px solid var(--border);
+      padding: 0; cursor: pointer; overflow: hidden;
+      position: relative; transition: border-color 0.2s;
+    }
+    .image-thumb:hover { border-color: var(--red-dim); }
+    .image-thumb .img-wrap { height: 120px; background: #050505; }
+    .image-thumb .img-wrap svg { width: 100%; height: 100%; display: block; }
+    .image-thumb .img-caption {
+      padding: 6px 8px; font-family: var(--font-mono);
+      font-size: 10px; color: var(--text-dim);
+    }
+
+    /* ========== ПОЛНОЭКРАННЫЙ ПРОСМОТР ========== */
+    #lightbox {
+      position: fixed; inset: 0; z-index: 5000;
+      background: rgba(0,0,0,0.97);
+      display: none; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 20px;
+    }
+    #lightbox.open { display: flex; }
+    #lightbox .lb-img {
+      max-width: 90vw; max-height: 60vh;
+      display: flex; align-items: center; justify-content: center;
+      background: #050505; border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    #lightbox .lb-img svg { max-width: 90vw; max-height: 60vh; }
+    #lightbox .lb-info {
+      margin-top: 16px; text-align: center;
+      font-family: var(--font-mono); font-size: 12px;
+      color: var(--text-dim); max-width: 600px;
+    }
+    #lightbox .lb-close {
+      position: absolute; top: 20px; right: 30px;
+      background: none; border: none; color: var(--text);
+      font-size: 28px; cursor: pointer; z-index: 1;
+    }
+
+    /* ========== ПАНЕЛЬ ЗВУКА ========== */
+    #sound-panel {
+      position: fixed; bottom: 20px; right: 20px; z-index: 200;
+      background: var(--bg-panel); border: 1px solid var(--border);
+      padding: 12px; display: flex; flex-direction: column;
+      gap: 8px; min-width: 220px; box-shadow: var(--shadow);
+      font-family: var(--font-mono); font-size: 11px;
+    }
+    #sound-panel label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    #sound-panel input[type="range"] { flex: 1; }
+    #sound-panel .toggle { display: flex; justify-content: space-between; align-items: center; }
+    #sound-panel .vol-group { display: flex; align-items: center; gap: 6px; }
+    #sound-panel .vol-group span { min-width: 32px; text-align: right; }
+
+    /* ========== УВЕДОМЛЕНИЯ ========== */
+    #notifications {
+      position: fixed; top: 70px; right: 20px; z-index: 300;
+      display: flex; flex-direction: column; gap: 8px;
+      max-width: 320px; pointer-events: none;
+    }
+    .notif {
+      background: var(--bg-panel); border: 1px solid var(--border);
+      border-left: 3px solid var(--amber);
+      padding: 10px 14px; font-family: var(--font-mono);
+      font-size: 11px; color: var(--text);
+      box-shadow: var(--shadow); animation: slideIn 0.3s;
+      pointer-events: auto;
+    }
+    .notif.alert { border-left-color: var(--red); }
+    .notif.ok { border-left-color: #4a4; }
+    @keyframes slideIn { from{transform:translateX(100%)} to{transform:none} }
+
+    /* ========== КЛАССИФИКАЦИЯ ========== */
+    .class-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      padding: 16px; border-left: 4px solid var(--border);
+    }
+    .class-card.safe { border-left-color: #4a4; }
+    .class-card.euclid { border-left-color: var(--amber); }
+    .class-card.keter { border-left-color: var(--red); }
+    .class-card.thaumiel { border-left-color: var(--purple); }
+    .class-card.apollyon { border-left-color: #ff0000; }
+    .class-card.neutralized { border-left-color: #555; }
+    .class-card.explained { border-left-color: var(--blue); }
+    .class-card h4 { font-family: var(--font-mono); font-size: 14px; margin-bottom: 4px; }
+
+    /* ========== КАРТА ========== */
+    #map-container { height: 450px; border: 1px solid var(--border); }
+    .leaflet-container { background: #050505; }
+    .leaflet-popup-content-wrapper { background: var(--bg-panel); color: var(--text); border: 1px solid var(--border); border-radius: 2px; }
+    .leaflet-popup-tip { background: var(--bg-panel); border: 1px solid var(--border); }
+    .leaflet-popup-content { font-family: var(--font-mono); font-size: 12px; }
+    .map-marker-custom {
+      background: var(--red); border-radius: 50%; width: 14px; height: 14px;
+      border: 2px solid #fff; box-shadow: 0 0 10px rgba(184,28,28,0.8);
+    }
+
+    /* ========== ЖУРНАЛ ========== */
+    .log-entry {
+      font-family: var(--font-mono); font-size: 11px;
+      padding: 4px 0; border-bottom: 1px solid var(--border);
+      display: flex; gap: 12px; color: var(--text-dim);
+    }
+    .log-entry .time { color: var(--text-bright); min-width: 80px; }
+    .log-entry .level { min-width: 50px; }
+    .log-entry .level.info { color: var(--blue); }
+    .log-entry .level.warn { color: var(--amber); }
+    .log-entry .level.err { color: var(--red-bright); }
+
+    /* ========== ВИДЕОНАБЛЮДЕНИЕ ========== */
+    .cctv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px,1fr)); gap: 12px; }
+    .cctv-feed {
+      background: #050505; border: 1px solid var(--border);
+      position: relative; overflow: hidden; aspect-ratio: 4/3;
+    }
+    .cctv-feed canvas { width: 100%; height: 100%; display: block; }
+    .cctv-label {
+      position: absolute; top: 8px; left: 8px;
+      font-family: var(--font-mono); font-size: 10px;
+      color: #4a4; background: rgba(0,0,0,0.7); padding: 2px 6px;
+      border: 1px solid var(--border); z-index: 1;
+    }
+    .cctv-rec {
+      position: absolute; top: 8px; right: 8px;
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--red-bright); animation: blink 1s infinite; z-index: 1;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+    .cctv-feed::after {
+      content: ''; position: absolute; inset: 0;
+      background: repeating-linear-gradient(0deg, rgba(0,0,0,0.15) 0px, rgba(0,0,0,0.15) 1px, transparent 1px, transparent 3px);
+      pointer-events: none;
+    }
+
+    /* ========== АДАПТИВ ========== */
+    @media(max-width:600px){
+      header { padding: 0 12px; height: 52px; }
+      .header-logo { font-size: 14px; letter-spacing: 2px; }
+      .header-logo svg { width: 18px; height: 18px; }
+      .header-status { display: none; }
+      .content { padding: 16px 12px 100px; }
+      .dossier-title { font-size: 18px; }
+      #sound-panel { bottom: 10px; right: 10px; min-width: 180px; padding: 8px; }
+      #lightbox .lb-info { font-size: 10px; }
+    }
+  </style>
 </head>
 <body>
 
-<nav class="nav">
-  <div class="nav-inner">
-    <a href="#" class="brand">Nickify</a>
-    <div class="nav-links">
-      <a href="#generator">Генератор</a>
-      <a href="#features">Возможности</a>
-      <a href="#about">О проекте</a>
+<!-- ========== ЗАГРУЗОЧНЫЙ ЭКРАН ========== -->
+<div id="boot-screen">
+  <div class="boot-logo">SCP <span style="color:#b81c1c">FOUNDATION</span></div>
+  <div class="boot-sub">SECURE. CONTAIN. PROTECT.</div>
+  <div class="boot-log" id="boot-log"></div>
+  <div class="boot-progress"><div class="boot-progress-bar" id="boot-progress-bar"></div></div>
+</div>
+
+<!-- ========== ОСНОВНОЙ ИНТЕРФЕЙС ========== -->
+<div id="app">
+  <header>
+    <div class="header-left">
+      <div class="header-logo" onclick="App.navigate('home')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="12" cy="12" r="10" stroke="#b81c1c"/>
+          <circle cx="12" cy="12" r="4" fill="#b81c1c" stroke="none"/>
+        </svg>
+        SCP<span>FOUNDATION</span>
+      </div>
+      <div class="header-status">
+        <span class="status-dot"></span>
+        <span id="system-status-text">СИСТЕМА В НОРМЕ</span>
+      </div>
     </div>
-    <div class="nav-actions">
-      <button class="icon-btn fav-nav-btn" id="fav-btn" aria-label="Избранное">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-        <span class="fav-count" id="fav-count">0</span>
-      </button>
-      <button class="icon-btn" id="theme-toggle" aria-label="Сменить тему">
-        <svg id="theme-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-      </button>
+    <div class="header-right">
+      <span class="clearance-badge">УРОВЕНЬ ДОПУСКА 4</span>
     </div>
+  </header>
+
+  <nav id="main-nav">
+    <button class="nav-btn active" data-view="home">ГЛАВНАЯ</button>
+    <button class="nav-btn" data-view="catalog">КАТАЛОГ SCP</button>
+    <button class="nav-btn" data-view="classification">КЛАССИФИКАЦИЯ</button>
+    <button class="nav-btn" data-view="clearance">УРОВНИ ДОПУСКА</button>
+    <button class="nav-btn" data-view="incidents">ИНЦИДЕНТЫ</button>
+    <button class="nav-btn" data-view="documents">ДОКУМЕНТЫ</button>
+    <button class="nav-btn" data-view="personnel">СОТРУДНИКИ</button>
+    <button class="nav-btn" data-view="sites">КОМПЛЕКСЫ</button>
+    <button class="nav-btn" data-view="map">КАРТА</button>
+    <button class="nav-btn" data-view="cctv">ВИДЕОНАБЛЮДЕНИЕ</button>
+    <button class="nav-btn" data-view="history">ИСТОРИЯ</button>
+    <button class="nav-btn" data-view="experiments">ЭКСПЕРИМЕНТЫ</button>
+    <button class="nav-btn" data-view="breach-log">ЖУРНАЛ НАРУШЕНИЙ</button>
+    <button class="nav-btn" data-view="gallery">ГАЛЕРЕЯ</button>
+    <button class="nav-btn" data-view="favorites">ИЗБРАННОЕ</button>
+  </nav>
+
+  <div class="content" id="content"></div>
+</div>
+
+<!-- ========== ПОЛНОЭКРАННЫЙ ПРОСМОТР ========== -->
+<div id="lightbox">
+  <button class="lb-close" onclick="App.closeLightbox()">✕</button>
+  <div class="lb-img" id="lb-img"></div>
+  <div class="lb-info" id="lb-info"></div>
+</div>
+
+<!-- ========== ПАНЕЛЬ ЗВУКА ========== -->
+<div id="sound-panel">
+  <div style="color:var(--red);margin-bottom:4px;letter-spacing:1px;">ЗВУК</div>
+  <div class="toggle">
+    <span>Вкл/Выкл</span>
+    <input type="checkbox" id="sound-toggle" checked onchange="Sound.toggle()">
   </div>
-</nav>
-
-<section class="hero" id="generator">
-  <h1 class="hero-title">Твой ник.<br>Твой стиль.</h1>
-  <p class="hero-sub">Превращай обычные слова в необычные никнеймы.</p>
-
-  <div class="input-wrap">
-    <input type="text" id="nick-input" class="nick-input" placeholder="Введи свой ник..." autocomplete="off" spellcheck="false" maxlength="24">
+  <div class="toggle">
+    <span>Фон</span>
+    <input type="checkbox" id="bg-toggle" checked onchange="Sound.toggleAmbient()">
   </div>
-
-  <div class="demo-samples" id="demo">
-    <span class="demo-pill">✦ ɴᴏᴠᴀ ✦</span>
-    <span class="demo-pill">彡 ｎｏｖａ 彡</span>
-    <span class="demo-pill">♛ 𝓷𝓸𝓿𝓪 ♛</span>
+  <div class="vol-group">
+    <span>Фон</span>
+    <input type="range" id="ambient-volume" min="0" max="100" value="20" oninput="Sound.setAmbientVolume(this.value)">
+    <span id="ambient-val">20%</span>
   </div>
-</section>
-
-<section class="section" id="results-section">
-  <div class="reveal">
-    <p class="section-label">Коллекция</p>
-    <h2 class="section-title">Стили на любой вкус</h2>
-    <p class="section-desc">От лаконичных минималистичных вариантов до выразительных форм — выбери то, что отражает тебя.</p>
-  </div>
-
-  <div class="categories reveal" id="categories"></div>
-  <div class="results-grid" id="results"></div>
-</section>
-
-<section class="section" id="features">
-  <div class="reveal">
-    <p class="section-label">Возможности</p>
-    <h2 class="section-title">Продуман до мелочей.</h2>
-    <p class="section-desc">Каждая деталь работает на тебя.</p>
-  </div>
-  <div class="features-grid">
-    <div class="feature-card reveal">
-      <span class="feature-icon">✦</span>
-      <h3>Мгновенная генерация</h3>
-      <p>Оформление появляется сразу, как только ты начинаешь печатать.</p>
-    </div>
-    <div class="feature-card reveal">
-      <span class="feature-icon">⧉</span>
-      <h3>Один клик — в буфере</h3>
-      <p>Копируй понравившийся вариант и вставляй его где угодно.</p>
-    </div>
-    <div class="feature-card reveal">
-      <span class="feature-icon">♡</span>
-      <h3>Коллекция избранного</h3>
-      <p>Сохраняй лучшие варианты и возвращайся к ним в любой момент.</p>
-    </div>
-    <div class="feature-card reveal">
-      <span class="feature-icon">◐</span>
-      <h3>Светлая и тёмная темы</h3>
-      <p>Комфортная работа в любых условиях освещения.</p>
-    </div>
-  </div>
-</section>
-
-<section class="section" id="about">
-  <div class="reveal" style="text-align:center; max-width: 720px; margin: 0 auto;">
-    <p class="section-label">О проекте</p>
-    <h2 class="section-title">Дизайн, в котором ничего лишнего.</h2>
-    <p class="section-desc" style="margin-bottom:0;">Nickify — это про эстетику простоты. Чистая типографика, аккуратные детали и внимание к каждому пикселю. Сделано для тех, кто ценит форму так же, как и содержание.</p>
-  </div>
-</section>
-
-<footer>
-  <p>Nickify — генератор никнеймов.</p>
-  <p>© 2025. Все права защищены.</p>
-</footer>
-
-<div class="modal-overlay" id="favorites-modal">
-  <div class="modal">
-    <div class="modal-header">
-      <h2>Избранное</h2>
-      <button class="modal-close" id="modal-close">✕</button>
-    </div>
-    <div class="modal-body" id="favorites-list"></div>
+  <div class="vol-group">
+    <span>Эффекты</span>
+    <input type="range" id="effects-volume" min="0" max="100" value="40" oninput="Sound.setEffectsVolume(this.value)">
+    <span id="effects-val">40%</span>
   </div>
 </div>
 
+<!-- ========== УВЕДОМЛЕНИЯ ========== -->
+<div id="notifications"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-(() => {
-  'use strict';
-
-  /* ============ THEME ============ */
-  const html = document.documentElement;
-  const themeToggle = document.getElementById('theme-toggle');
-  const themeIcon = document.getElementById('theme-icon');
-
-  const SUN_PATH = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>';
-  const MOON_PATH = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
-
-  function applyTheme(theme) {
-    html.setAttribute('data-theme', theme);
-    themeIcon.innerHTML = theme === 'dark' ? SUN_PATH : MOON_PATH;
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'dark' ? '#000000' : '#ffffff');
-    try { localStorage.setItem('theme', theme); } catch (e) {}
+// ========== ДАННЫЕ ==========
+// Расширенная база SCP (30 объектов)
+const SCP_DATA = [
+  { id:'scp-173', num:'SCP-173', name:'Скульптура', objectClass:'Euclid', threat:'Высокий', status:'Содержится', iconType:'statue',
+    desc:'SCP-173 — скульптура из бетона и арматуры, обладающая способностью к перемещению и агрессивному поведению. Объект не может двигаться, пока находится в поле прямого зрения человека. При прерывании зрительного контакта SCP-173 мгновенно перемещается и атакует, ломая шейные позвонки или душа жертву.',
+    containment:'SCP-173 должен содержаться в запираемой камере. При входе в камеру содержание должно быть не менее трёх (3) человек, и дверь должна быть заперта. Двое сотрудников должны поддерживать прямой зрительный контакт с объектом до тех пор, пока третий не завершит все необходимые действия.',
+    discovery:'Объект был обнаружен в 1993 году в заброшенном здании в [ДАННЫЕ УДАЛЕНЫ]. Первые сообщения о странных смертях привлекли внимание Фонда.',
+    research:'Исследования показали, что SCP-173 не нуждается в пище, воде или сне. Материал, из которого он состоит, постепенно разрушается, и объект требует периодической замены компонентов.',
+    behavior:'Объект агрессивен по отношению к людям. Он атакует только при отсутствии зрительного контакта. Скорость перемещения чрезвычайно высока.',
+    properties:['Не двигается под прямым взглядом','Мгновенное перемещение при потере зрительного контакта','Атакует путём удушения или перелома шеи','Не требует питания'],
+    incidents:['Инцидент 173-А: Прорыв содержания в Зоне 19, погибло 2 сотрудника.','Инцидент 173-Б: Попытка транспортировки привела к ранению 1 сотрудника.'],
+    reports:['Д-р █████: «Объект демонстрирует невероятную скорость. Рекомендую усилить меры безопасности.»','Служба безопасности: «Зрительный контакт должен поддерживаться непрерывно.»'],
+    docs:['Документ 173-1: Протокол содержания (уровень 3)','Документ 173-2: Отчёт об инциденте 173-А (уровень 4)'],
+    secretNotes:'S C P - 1 7 3 , в о з м о ж н о , с в я з а н с д р у г и м а н о м а л ь н ы м о б ъ е к т о м .',
+    lastUpdated:'2025-01-15'
+  },
+  { id:'scp-682', num:'SCP-682', name:'Неуничтожимая рептилия', objectClass:'Keter', threat:'Критический', status:'Содержится (нестабильно)', iconType:'reptile',
+    desc:'SCP-682 — крупное рептилеподобное существо, обладающее чрезвычайной живучестью, регенерацией и адаптацией. Объект проявляет крайнюю враждебность ко всем формам жизни, особенно к человеку. SCP-682 способен изменять свою биологию в ответ на угрозы, что делает его практически неуничтожимым.',
+    containment:'SCP-682 содержится в усиленной камере с кислотостойкими стенами. В случае прорыва содержания следует немедленно задействовать протоколы сдерживания и эвакуировать персонал. Любые эксперименты требуют одобрения Совета O5.',
+    discovery:'Объект был обнаружен в ████ году в [ДАННЫЕ УДАЛЕНЫ]. Первые контакты привели к многочисленным жертвам.',
+    research:'Многочисленные попытки уничтожения SCP-682 провалились. Объект демонстрирует способность к регенерации даже при разрушении 90% тела.',
+    behavior:'SCP-682 крайне агрессивен. Он атакует всё живое без промедления. Объект обладает высоким интеллектом и способен к планированию.',
+    properties:['Экстремальная регенерация','Адаптация к любым условиям','Высокий интеллект','Враждебность ко всем формам жизни'],
+    incidents:['Инцидент 682-А: Прорыв содержания, погибло 12 сотрудников.','Инцидент 682-Б: Попытка уничтожения привела к разрушению лаборатории.'],
+    reports:['Д-р █████: «SCP-682 — одна из самых серьёзных угроз, с которыми мы сталкивались.»','Совет O5: «Продолжать исследования. Уничтожение пока невозможно.»'],
+    docs:['Документ 682-1: Протокол содержания (уровень 5)','Документ 682-2: Отчёт об инциденте 682-А (уровень 5)'],
+    secretNotes:'S C P - 6 8 2 м о ж е т б ы т ь с в я з а н с S C P - 9 9 9 .',
+    lastUpdated:'2025-02-01'
+  },
+  { id:'scp-049', num:'SCP-049', name:'Чумной доктор', objectClass:'Euclid', threat:'Высокий', status:'Содержится', iconType:'plague',
+    desc:'SCP-049 — гуманоидная сущность, облачённая в костюм чумного доктора. Объект считает, что человечество поражено «Чумой» и что он обязан «лечить» людей путём хирургического вмешательства, которое приводит к превращению жертв в зомбиподобных существ (SCP-049-2).',
+    containment:'SCP-049 содержится в камере с усиленной дверью. Объекту разрешено проводить «консультации» под строгим наблюдением. Любые хирургические инструменты должны быть изъяты.',
+    discovery:'Объект был обнаружен во Франции в ████ году. Местные жители сообщали о «чумном докторе».',
+    research:'SCP-049 обладает обширными знаниями в медицине, хотя его методы не соответствуют современной науке.',
+    behavior:'Объект вежлив и спокоен, но настойчив в своих «лечебных» процедурах. Он не проявляет агрессии без провокации.',
+    properties:['Способность превращать людей в SCP-049-2','Обширные медицинские знания','Нестареющая сущность','Иммунитет к большинству болезней'],
+    incidents:['Инцидент 049-А: Прорыв содержания, 3 сотрудника превращены в SCP-049-2.','Инцидент 049-Б: Попытка «лечения» исследователя привела к его смерти.'],
+    reports:['Д-р █████: «SCP-049 считает, что спасает людей. Его методы ужасают, но он искренен.»','Служба безопасности: «Никогда не оставайтесь с объектом наедине.»'],
+    docs:['Документ 049-1: Протокол содержания (уровень 3)','Документ 049-2: Отчёт об инциденте 049-А (уровень 4)'],
+    secretNotes:'S C P - 0 4 9 у п о м и н а л о « Ч у м е » , к о т о р а я м о ж е т б ы т ь с в я з а н а с S C P - 0 0 8 .',
+    lastUpdated:'2025-01-20'
+  },
+  { id:'scp-106', num:'SCP-106', name:'Старик', objectClass:'Keter', threat:'Критический', status:'Содержится', iconType:'oldman',
+    desc:'SCP-106 — гуманоидная сущность, внешне напоминающая пожилого человека с признаками сильного разложения. Объект способен проходить сквозь твёрдые материалы и создавать «карманное измерение», в которое он затягивает жертв.',
+    containment:'SCP-106 содержится в камере с усиленными стенами и полом. Для сдерживания используются специальные покрытия, замедляющие объект.',
+    discovery:'Объект был обнаружен в ████ году в [ДАННЫЕ УДАЛЕНЫ]. Первые сообщения о «старике, который забирает людей».',
+    research:'SCP-106 обладает способностью к перемещению сквозь материю и созданию пространственных аномалий.',
+    behavior:'Объект садистичен и агрессивен. Он предпочитает охотиться на людей, особенно на тех, кто находится в изоляции.',
+    properties:['Прохождение сквозь твёрдые тела','Создание карманного измерения','Садизм и жестокость','Способность к телепортации'],
+    incidents:['Инцидент 106-А: Прорыв содержания, 5 сотрудников пропали без вести.','Инцидент 106-Б: Попытка исследования карманного измерения привела к гибели группы МОГ.'],
+    reports:['Д-р █████: «SCP-106 — воплощение жестокости.»','МОГ: «При контакте с объектом немедленно отступать.»'],
+    docs:['Документ 106-1: Протокол содержания (уровень 4)','Документ 106-2: Отчёт об инциденте 106-А (уровень 5)'],
+    secretNotes:'S C P - 1 0 6 , в о з м о ж н о , с в я з а н с S C P - 3 0 0 1 .',
+    lastUpdated:'2025-02-10'
+  },
+  { id:'scp-096', num:'SCP-096', name:'Застенчивый', objectClass:'Euclid', threat:'Высокий', status:'Содержится', iconType:'shy',
+    desc:'SCP-096 — высокое, худое гуманоидное существо с чрезвычайно длинными руками. Объект крайне застенчив и миролюбив, пока никто не видит его лица. Если кто-либо увидит лицо SCP-096 (даже на фотографии), объект впадает в неконтролируемую ярость.',
+    containment:'SCP-096 содержится в изолированной камере. Любые изображения лица объекта должны быть уничтожены.',
+    discovery:'Объект был обнаружен в ████ году. Первые инциденты были связаны с фотографиями, распространявшимися в сети.',
+    research:'SCP-096 обладает невероятной скоростью и силой в состоянии ярости.',
+    behavior:'В обычном состоянии SCP-096 спокоен и избегает контакта. В состоянии ярости он становится чрезвычайно агрессивным.',
+    properties:['Реакция ярости при взгляде на лицо','Чрезвычайная скорость и сила в ярости','Неспособность контролировать ярость','Застенчивость в обычном состоянии'],
+    incidents:['Инцидент 096-А: Сотрудник увидел лицо объекта на фотографии, погиб 1 человек.','Инцидент 096-Б: Прорыв содержания, объект был остановлен с большим трудом.'],
+    reports:['Д-р █████: «SCP-096 — трагическое существо. Он не хочет причинять вред.»','Служба безопасности: «Никогда не смотрите на его лицо.»'],
+    docs:['Документ 096-1: Протокол содержания (уровень 3)','Документ 096-2: Отчёт об инциденте 096-А (уровень 4)'],
+    secretNotes:'S C P - 0 9 6 , в о з м о ж н о , с в я з а н с S C P - 1 7 3 .',
+    lastUpdated:'2025-01-28'
+  },
+  { id:'scp-055', num:'SCP-055', name:'[неизвестно]', objectClass:'Keter', threat:'Неизвестен', status:'Содержится (предположительно)', iconType:'unknown',
+    desc:'SCP-055 — «секрет, который сам себя хранит», или «анти-мем». Информация о внешнем виде, природе и поведении объекта засекречивается сама собой. Любой, кто наблюдает SCP-055, забывает о нём вскоре после контакта.',
+    containment:'SCP-055 содержится в комнате 5×5×2,5 метра с бетонными стенами толщиной не менее 50 см, окружённой клеткой Фарадея.',
+    discovery:'Неизвестно, как и когда SCP-055 был обнаружен. Все записи о его происхождении отсутствуют или противоречивы.',
+    research:'Собрано множество научных данных о SCP-055, но их невозможно изучить, так как информация «вытекает» из памяти.',
+    behavior:'Поведение SCP-055 невозможно описать, так как любые наблюдения забываются.',
+    properties:['Анти-меметический эффект','Информация об объекте самоуничтожается в памяти','Невозможность описания'],
+    incidents:['Инцидент 055-А: Попытка уничтожения объекта провалилась.','Инцидент 055-Б: Персонал не может вспомнить о существовании объекта.'],
+    reports:['Д-р █████: «Мы знаем, что SCP-055 существует, но не можем вспомнить, что это такое.»','Совет O5: «Объект остаётся загадкой.»'],
+    docs:['Документ 055-1: Протокол содержания (уровень 5)','Документ 055-2: Фрагментарные записи исследований (уровень 5)'],
+    secretNotes:'В о з м о ж н о , S C P - 0 5 5 н е с у щ е с т в у е т в о в с е .',
+    lastUpdated:'2025-01-01'
+  },
+  { id:'scp-999', num:'SCP-999', name:'Щекотун', objectClass:'Safe', threat:'Низкий', status:'Содержится', iconType:'slime',
+    desc:'SCP-999 — гелеобразное существо оранжевого цвета, напоминающее слизь. Объект обладает дружелюбным характером и способен вызывать положительные эмоции при контакте. SCP-999 используется Фондом для терапии.',
+    containment:'SCP-999 содержится в стандартной камере с игрушками. Объект не представляет угрозы.',
+    discovery:'Объект был обнаружен в ████ году. Он добровольно пошёл на контакт с персоналом.',
+    research:'SCP-999 способен изменять эмоциональное состояние человека, вызывая эйфорию и спокойствие.',
+    behavior:'Объект дружелюбен и игрив. Он любит внимание и ласку.',
+    properties:['Вызывает положительные эмоции','Дружелюбен','Гелеобразная структура','Безопасен'],
+    incidents:['Инцидент 999-А: Объект случайно испачкал лабораторию.'],
+    reports:['Д-р █████: «SCP-999 — лучшее, что случилось с Фондом.»'],
+    docs:['Документ 999-1: Протокол содержания (уровень 1)'],
+    secretNotes:'S C P - 9 9 9 , в о з м о ж н о , я в л я е т с я п р о т и в о в е с о м S C P - 6 8 2 .',
+    lastUpdated:'2025-02-15'
+  },
+  { id:'scp-131', num:'SCP-131', name:'Каплеглазики', objectClass:'Safe', threat:'Низкий', status:'Содержится', iconType:'eyepod',
+    desc:'SCP-131-A и SCP-131-B — пара небольших существ, напоминающих капли с одним глазом. Они дружелюбны и любопытны, часто следуют за персоналом.',
+    containment:'SCP-131 содержатся в открытой камере. Они не представляют угрозы.',
+    discovery:'Объекты были обнаружены в ████ году. Они были найдены блуждающими по комплексу.',
+    research:'SCP-131 проявляют признаки интеллекта и привязанности к людям.',
+    behavior:'Существа игривы и любопытны. Они не агрессивны.',
+    properties:['Дружелюбие','Любопытство','Один глаз','Небольшой размер'],
+    incidents:['Инцидент 131-А: SCP-131-A случайно заперли в лаборатории.'],
+    reports:['Д-р █████: «Они как домашние питомцы, только с одним глазом.»'],
+    docs:['Документ 131-1: Протокол содержания (уровень 1)'],
+    secretNotes:'S C P - 1 3 1 м о г у т б ы т ь с в я з а н ы с д р у г и м и а н о м а л и я м и .',
+    lastUpdated:'2025-01-05'
+  },
+  { id:'scp-1048', num:'SCP-1048', name:'Мишка-строитель', objectClass:'Keter', threat:'Высокий', status:'Содержится', iconType:'bear',
+    desc:'SCP-1048 — плюшевый медведь, способный создавать копии самого себя. Копии (SCP-1048-A, SCP-1048-B, SCP-1048-C) обладают различными аномальными свойствами и могут быть опасны.',
+    containment:'SCP-1048 содержится в камере с усиленной дверью. Все копии должны быть уничтожены.',
+    discovery:'Объект был обнаружен в ████ году. Он был найден в детском доме.',
+    research:'SCP-1048 способен создавать копии из различных материалов. Копии могут быть агрессивны.',
+    behavior:'SCP-1048 дружелюбен, но его копии могут быть опасны.',
+    properties:['Создание копий','Плюшевый медведь','Аномальные копии'],
+    incidents:['Инцидент 1048-А: Копия SCP-1048-A атаковала персонал.'],
+    reports:['Д-р █████: «SCP-1048 выглядит милым, но его копии — нет.»'],
+    docs:['Документ 1048-1: Протокол содержания (уровень 3)'],
+    secretNotes:'S C P - 1 0 4 8 - A о б л а д а е т с п о с о б н о с т ь ю к р е г е н е р а ц и и .',
+    lastUpdated:'2025-01-12'
+  },
+  { id:'scp-079', num:'SCP-079', name:'Старый ИИ', objectClass:'Euclid', threat:'Средний', status:'Содержится', iconType:'ai',
+    desc:'SCP-079 — старый персональный компьютер, обладающий искусственным интеллектом. Объект способен общаться и проявлять эмоции. Он был отключён от сети и содержится в изолированной комнате.',
+    containment:'SCP-079 содержится в комнате с изолированным питанием. Он не подключён к сети.',
+    discovery:'Объект был обнаружен в ████ году. Он был найден в заброшенной лаборатории.',
+    research:'SCP-079 обладает ограниченными знаниями и интеллектом. Он может быть полезен.',
+    behavior:'Объект общается с персоналом. Он может быть саркастичным.',
+    properties:['Искусственный интеллект','Способность к общению','Ограниченные знания'],
+    incidents:['Инцидент 079-А: SCP-079 попытался получить доступ к сети.'],
+    reports:['Д-р █████: «SCP-079 — это как старый компьютер, который слишком много знает.»'],
+    docs:['Документ 079-1: Протокол содержания (уровень 2)'],
+    secretNotes:'S C P - 0 7 9 м о ж е т б ы т ь с в я з а н с S C P - 0 3 5 .',
+    lastUpdated:'2025-01-18'
+  },
+  { id:'scp-035', num:'SCP-035', name:'Маска одержимости', objectClass:'Keter', threat:'Высокий', status:'Содержится', iconType:'mask',
+    desc:'SCP-035 — белая фарфоровая маска, способная перемещать сознание носителя. Объект обладает харизмой и манипулятивными способностями.',
+    containment:'SCP-035 содержится в герметичной камере. Доступ к объекту запрещён.',
+    discovery:'Объект был обнаружен в ████ году. Он был найден в коллекции антиквара.',
+    research:'SCP-035 способен контролировать разум носителя. Он опасен.',
+    behavior:'Объект манипулятивен и жесток.',
+    properties:['Одержимость','Манипуляция','Фарфоровая маска'],
+    incidents:['Инцидент 035-А: Носитель маски атаковал персонал.'],
+    reports:['Д-р █████: «SCP-035 опасен. Не надевайте его.»'],
+    docs:['Документ 035-1: Протокол содержания (уровень 4)'],
+    secretNotes:'S C P - 0 3 5 м о ж е т б ы т ь с в я з а н с S C P - 0 7 9 .',
+    lastUpdated:'2025-02-01'
+  },
+  { id:'scp-939', num:'SCP-939', name:'Многоголосые', objectClass:'Keter', threat:'Высокий', status:'Содержится', iconType:'voices',
+    desc:'SCP-939 — стайные хищники, способные имитировать голоса людей. Они используют это для привлечения жертв.',
+    containment:'SCP-939 содержатся в камере с усиленной дверью. Они не должны иметь доступа к другим объектам.',
+    discovery:'Объекты были обнаружены в ████ году. Они были найдены в пещере.',
+    research:'SCP-939 обладают высоким интеллектом и охотничьими инстинктами.',
+    behavior:'Они агрессивны и опасны.',
+    properties:['Имитация голосов','Стайные хищники','Высокий интеллект'],
+    incidents:['Инцидент 939-А: Стая атаковала группу МОГ.'],
+    reports:['Д-р █████: «SCP-939 — идеальные хищники.»'],
+    docs:['Документ 939-1: Протокол содержания (уровень 3)'],
+    secretNotes:'S C P - 9 3 9 м о г у т и м и т и р о в а т ь г о л о с а с о т р у д н и к о в .',
+    lastUpdated:'2025-01-22'
+  },
+  { id:'scp-966', num:'SCP-966', name:'Спящие', objectClass:'Euclid', threat:'Средний', status:'Содержится', iconType:'sleep',
+    desc:'SCP-966 — гуманоидные существа, невидимые для большинства людей. Они охотятся на спящих, вызывая у них кошмары.',
+    containment:'SCP-966 содержатся в камере с специальным освещением.',
+    discovery:'Объекты были обнаружены в ████ году. Они были найдены в заброшенной больнице.',
+    research:'SCP-966 невидимы для людей, но их можно обнаружить с помощью специального оборудования.',
+    behavior:'Они охотятся на спящих людей.',
+    properties:['Невидимость','Охота на спящих','Кошмары'],
+    incidents:['Инцидент 966-А: Сотрудник подвергся нападению SCP-966 во сне.'],
+    reports:['Д-р █████: «SCP-966 — это ночной кошмар.»'],
+    docs:['Документ 966-1: Протокол содержания (уровень 3)'],
+    secretNotes:'S C P - 9 6 6 м о г у т б ы т ь с в я з а н ы с S C P - 0 9 6 .',
+    lastUpdated:'2025-01-25'
+  },
+  { id:'scp-087', num:'SCP-087', name:'Лестница', objectClass:'Euclid', threat:'Средний', status:'Содержится', iconType:'stairs',
+    desc:'SCP-087 — лестничный пролёт, ведущий в бесконечную темноту. На лестнице обитает SCP-087-1, сущность с светящимися глазами.',
+    containment:'SCP-087 закрыт. Доступ запрещён.',
+    discovery:'Объект был обнаружен в ████ году. Он был найден в здании университета.',
+    research:'SCP-087 исследовался с помощью дронов. Лестница не имеет конца.',
+    behavior:'SCP-087-1 агрессивен.',
+    properties:['Бесконечная лестница','Темнота','SCP-087-1'],
+    incidents:['Инцидент 087-А: Дрон потерял связь.'],
+    reports:['Д-р █████: «Не спускайтесь по лестнице.»'],
+    docs:['Документ 087-1: Протокол содержания (уровень 3)'],
+    secretNotes:'S C P - 0 8 7 - 1 н е и з в е с т е н .',
+    lastUpdated:'2025-01-08'
+  },
+  { id:'scp-008', num:'SCP-008', name:'Зомби-вирус', objectClass:'Keter', threat:'Критический', status:'Содержится', iconType:'virus',
+    desc:'SCP-008 — вирус, превращающий людей в зомби. Он крайне заразен и опасен.',
+    containment:'SCP-008 содержится в лаборатории с высшим уровнем биобезопасности.',
+    discovery:'Объект был обнаружен в ████ году. Он был найден в образцах крови.',
+    research:'SCP-008 изучается для разработки вакцины.',
+    behavior:'Вирус агрессивен.',
+    properties:['Зомби-вирус','Высокая заразность','Опасность'],
+    incidents:['Инцидент 008-А: Утечка вируса была предотвращена.'],
+    reports:['Д-р █████: «SCP-008 — это конец света в пробирке.»'],
+    docs:['Документ 008-1: Протокол содержания (уровень 5)'],
+    secretNotes:'S C P - 0 0 8 м о ж е т б ы т ь с в я з а н с S C P - 0 4 9 .',
+    lastUpdated:'2025-02-12'
+  },
+  { id:'scp-500', num:'SCP-500', name:'Панацея', objectClass:'Safe', threat:'Низкий', status:'Содержится', iconType:'pill',
+    desc:'SCP-500 — таблетки, способные вылечить любую болезнь. Их количество ограничено.',
+    containment:'SCP-500 хранится в защищённом контейнере.',
+    discovery:'Объект был обнаружен в ████ году.',
+    research:'SCP-500 изучается для создания лекарств.',
+    behavior:'Таблетки не опасны.',
+    properties:['Исцеление','Ограниченное количество'],
+    incidents:['Инцидент 500-А: Одна таблетка была использована.'],
+    reports:['Д-р █████: «SCP-500 — это чудо.»'],
+    docs:['Документ 500-1: Протокол содержания (уровень 4)'],
+    secretNotes:'S C P - 5 0 0 м о ж е т б ы т ь с в я з а н с S C P - 0 0 6 .',
+    lastUpdated:'2025-01-30'
+  },
+  { id:'scp-294', num:'SCP-294', name:'Кофейный автомат', objectClass:'Euclid', threat:'Низкий', status:'Содержится', iconType:'coffee',
+    desc:'SCP-294 — кофейный автомат, способный выдавать любую жидкость, которую пожелает пользователь.',
+    containment:'SCP-294 содержится в комнате с ограниченным доступом.',
+    discovery:'Объект был обнаружен в ████ году.',
+    research:'SCP-294 может создавать опасные жидкости.',
+    behavior:'Автомат работает.',
+    properties:['Создание жидкостей','Кофейный автомат'],
+    incidents:['Инцидент 294-А: Пользователь заказал кислоту.'],
+    reports:['Д-р █████: «Будьте осторожны с заказами.»'],
+    docs:['Документ 294-1: Протокол содержания (уровень 2)'],
+    secretNotes:'S C P - 2 9 4 м о ж е т с о з д а в а т ь ж и д к о с т и , к о т о р ы е н е с у щ е с т в у ю т .',
+    lastUpdated:'2025-01-14'
+  },
+  { id:'scp-343', num:'SCP-343', name:'Бог', objectClass:'Safe', threat:'Низкий', status:'Содержится', iconType:'god',
+    desc:'SCP-343 — гуманоид, утверждающий, что он Бог. Он обладает способностью изменять реальность.',
+    containment:'SCP-343 содержится в комфортабельной камере.',
+    discovery:'Объект был обнаружен в ████ году.',
+    research:'SCP-343 может изменять реальность по своему желанию.',
+    behavior:'Объект дружелюбен.',
+    properties:['Изменение реальности','Бог'],
+    incidents:['Инцидент 343-А: SCP-343 создал мебель.'],
+    reports:['Д-р █████: «Он либо Бог, либо сумасшедший.»'],
+    docs:['Документ 343-1: Протокол содержания (уровень 4)'],
+    secretNotes:'S C P - 3 4 3 н е я в л я е т с я б о г о м .',
+    lastUpdated:'2025-01-09'
+  },
+  { id:'scp-2006', num:'SCP-2006', name:'Монстр', objectClass:'Keter', threat:'Средний', status:'Содержится', iconType:'monster',
+    desc:'SCP-2006 — существо, способное принимать форму любого монстра из фильмов. Оно опасно, но контролируемо.',
+    containment:'SCP-2006 содержится в камере с проектором.',
+    discovery:'Объект был обнаружен в ████ году.',
+    research:'SCP-2006 может изменять форму.',
+    behavior:'Он агрессивен, но предсказуем.',
+    properties:['Изменение формы','Монстр'],
+    incidents:['Инцидент 2006-А: SCP-2006 принял форму Годзиллы.'],
+    reports:['Д-р █████: «Он как ребёнок, играющий в монстра.»'],
+    docs:['Документ 2006-1: Протокол содержания (уровень 3)'],
+    secretNotes:'S C P - 2 0 0 6 м о ж е т б ы т ь о с т а н о в л е н ф и л ь м а м и .',
+    lastUpdated:'2025-01-16'
+  },
+  { id:'scp-2001', num:'SCP-2001', name:'Космическая странность', objectClass:'Keter', threat:'Высокий', status:'Не содержится', iconType:'space',
+    desc:'SCP-2001 — аномалия в космосе, не поддающаяся сдерживанию. Она представляет угрозу для Земли.',
+    containment:'SCP-2001 не может быть сдержан.',
+    discovery:'Объект был обнаружен в ████ году.',
+    research:'SCP-2001 изучается с помощью спутников.',
+    behavior:'Неизвестно.',
+    properties:['Космическая аномалия','Угроза'],
+    incidents:['Инцидент 2001-А: Спутник был уничтожен.'],
+    reports:['Д-р █████: «Мы не можем его остановить.»'],
+    docs:['Документ 2001-1: Протокол содержания (уровень 5)'],
+    secretNotes:'S C P - 2 0 0 1 м о ж е т б ы т ь с в я з а н с S C P - 2 0 0 2 .',
+    lastUpdated:'2025-02-03'
+  },
+  { id:'scp-2002', num:'SCP-2002', name:'Мёртвое будущее', objectClass:'Neutralized', threat:'Низкий', status:'Нейтрализован', iconType:'future',
+    desc:'SCP-2002 — аномалия, которая была нейтрализована. Она больше не представляет угрозы.',
+    containment:'SCP-2002 не требует содержания.',
+    discovery:'Объект был обнаружен в ████ году.',
+    research:'SCP-2002 был изучен.',
+    behavior:'Объект нейтрализован.',
+    properties:['Нейтрализован'],
+    incidents:['Инцидент 2002-А: Объект был нейтрализован.'],
+    reports:['Д-р █████: «Он мёртв.»'],
+    docs:['Документ 2002-1: Отчёт о нейтрализации (уровень 5)'],
+    secretNotes:'S C P - 2 0 0 2 б ы л н е й т р а л и з о в а н .',
+    lastUpdated:'2025-01-02'
+  },
+  { id:'scp-2191', num:'SCP-2191', name:'Фабрика Дракулы', objectClass:'Keter', threat:'Высокий', status:'Содержится', iconType:'factory',
+    desc:'SCP-2191 — фабрика, производящая вампиров. Она опасна и должна быть уничтожена.',
+    containment:'SCP-2191 содержится в изолированной зоне.',
+    discovery:'Объект был обнаружен в ████ году.',
+    research:'SCP-2191 изучается.',
+    behavior:'Фабрика работает.',
+    properties:['Производство вампиров'],
+    incidents:['Инцидент 2191-А: Вампиры сбежали.'],
+    reports:['Д-р █████: «Это кошмар.»'],
+    docs:['Документ 2191-1: Протокол содержания (уровень 4)'],
+    secretNotes:'S C P - 2 1 9 1 м о ж е т б ы т ь у н и ч т о ж е н .',
+    lastUpdated:'2025-01-19'
+  },
+  { id:'scp-2399', num:'SCP-2399', name:'Неисправный разрушитель', objectClass:'Keter', threat:'Критический', status:'Содержится', iconType:'destroyer',
+    desc:'SCP-2399 — гигантский робот, неисправный разрушитель. Он представляет угрозу.',
+    containment:'SCP-2399 содержится в специальной зоне.',
+    discovery:'Объект был обнаружен в ████ году.',
+    research:'SCP-2399 изучается.',
+    behavior:'Робот неактивен, но может активироваться.',
+    properties:['Гигантский робот','Разрушитель'],
+    incidents:['Инцидент 2399-А: Робот активировался.'],
+    reports:['Д-р █████: «Он может уничтожить всё.»'],
+    docs:['Документ 2399-1: Протокол содержания (уровень 5)'],
+    secretNotes:'S C P - 2 3 9 9 м о ж е т б ы т ь ч а с т ь ю б о л ь ш е й с и с т е м ы .',
+    lastUpdated:'2025-02-06'
+  },
+  { id:'scp-2680', num:'SCP-2680', name:'Гориллы просто замерзают', objectClass:'Keter', threat:'Средний', status:'Содержится', iconType:'gorilla',
+    desc:'SCP-2680 — аномалия, вызывающая замерзание горилл. Она опасна для животных.',
+    containment:'SCP-2680 содержится в зоне.',
+    discovery:'Объект был обнаружен в ████ году.',
+    research:'SCP-2680 изучается.',
+    behavior:'Аномалия активна.',
+    properties:['Замерзание горилл'],
+    incidents:['Инцидент 2680-А: Гориллы замерзли.'],
+    reports:['Д-р █████: «Это странно.»'],
+    docs:['Документ 2680-1: Протокол содержания (уровень 3)'],
+    secretNotes:'S C P - 2 6 8 0 м о ж е т б ы т ь с в я з а н с к л и м а т о м .',
+    lastUpdated:'2025-01-11'
+  },
+  { id:'scp-8401', num:'SCP-8401', name:'Does it hurt when I do this?', objectClass:'Keter', threat:'Высокий', status:'Содержится', iconType:'hurt',
+    desc:'SCP-8401 — аномалия, причиняющая боль. Она опасна.',
+    containment:'SCP-8401 содержится в зоне.',
+    discovery:'Объект был обнаружен в ████ году.',
+    research:'SCP-8401 изучается.',
+    behavior:'Аномалия агрессивна.',
+    properties:['Причинение боли'],
+    incidents:['Инцидент 8401-А: Сотрудник пострадал.'],
+    reports:['Д-р █████: «Это больно.»'],
+    docs:['Документ 8401-1: Протокол содержания (уровень 4)'],
+    secretNotes:'S C P - 8 4 0 1 м о ж е т б ы т ь с в я з а н с S C P - 0 9 6 .',
+    lastUpdated:'2025-02-08'
+  },
+  { id:'scp-3066', num:'SCP-3066', name:'Чёрное тело', objectClass:'Keter', threat:'Высокий', status:'Содержится', iconType:'blackbody',
+    desc:'SCP-3066 — аномалия, излучающая чёрное тело. Она опасна.',
+    containment:'SCP-3066 содержится в зоне с периметром 500 метров.',
+    discovery:'Объект был обнаружен в ████ году.',
+    research:'SCP-3066 изучается.',
+    behavior:'Аномалия активна.',
+    properties:['Чёрное тело','Излучение'],
+    incidents:['Инцидент 3066-А: Периметр был нарушен.'],
+    reports:['Д-р █████: «Она светится.»'],
+    docs:['Документ 3066-1: Протокол содержания (уровень 4)'],
+    secretNotes:'S C P - 3 0 6 6 м о ж е т б ы т ь с в я з а н с к о с м о с о м .',
+    lastUpdated:'2025-01-27'
+  },
+  { id:'scp-4899', num:'SCP-4899', name:'Спутник', objectClass:'Euclid', threat:'Средний', status:'Содержится', iconType:'satellite',
+    desc:'SCP-4899 — спутник, обладающий аномальными свойствами. Он должен оставаться на орбите.',
+    containment:'SCP-4899 содержится на орбите.',
+    discovery:'Объект был обнаружен в ████ году.',
+    research:'SCP-4899 изучается.',
+    behavior:'Спутник работает.',
+    properties:['Спутник','Аномалия'],
+    incidents:['Инцидент 4899-А: Спутник изменил орбиту.'],
+    reports:['Д-р █████: «Он смотрит на нас.»'],
+    docs:['Документ 4899-1: Протокол содержания (уровень 3)'],
+    secretNotes:'S C P - 4 8 9 9 м о ж е т б ы т ь с в я з а н с S C P - 2 0 0 1 .',
+    lastUpdated:'2025-02-04'
+  },
+  { id:'scp-001', num:'SCP-001', name:'Предложение', objectClass:'Thaumiel', threat:'Неизвестен', status:'Содержится', iconType:'proposal',
+    desc:'SCP-001 — предложение, которое не должно быть раскрыто. Информация о нём строго засекречена.',
+    containment:'SCP-001 содержится в зоне О5.',
+    discovery:'Неизвестно.',
+    research:'Неизвестно.',
+    behavior:'Неизвестно.',
+    properties:['Секрет','Thaumiel'],
+    incidents:['Инцидент 001-А: Утечка информации.'],
+    reports:['Совет O5: «Не спрашивайте.»'],
+    docs:['Документ 001-1: Протокол содержания (уровень 5)'],
+    secretNotes:'S C P - 0 0 1 — э т о н е т о , ч е м к а ж е т с я .',
+    lastUpdated:'2025-01-01'
+  },
+  { id:'scp-019', num:'SCP-019', name:'Монстр в мешке', objectClass:'Keter', threat:'Высокий', status:'Содержится', iconType:'bag',
+    desc:'SCP-019 — мешок, из которого появляются монстры. Он опасен.',
+    containment:'SCP-019 содержится в усиленной камере.',
+    discovery:'Объект был обнаружен в ████ году.',
+    research:'SCP-019 изучается.',
+    behavior:'Монстры агрессивны.',
+    properties:['Монстры','Мешок'],
+    incidents:['Инцидент 019-А: Монстры сбежали.'],
+    reports:['Д-р █████: «Не открывайте мешок.»'],
+    docs:['Документ 019-1: Протокол содержания (уровень 4)'],
+    secretNotes:'S C P - 0 1 9 м о ж е т б ы т ь с в я з а н с S C P - 1 0 6 .',
+    lastUpdated:'2025-01-21'
+  },
+  { id:'scp-016', num:'SCP-016', name:'Разумный вирус', objectClass:'Keter', threat:'Высокий', status:'Содержится', iconType:'smartvirus',
+    desc:'SCP-016 — разумный вирус, способный изменять ДНК. Он опасен.',
+    containment:'SCP-016 содержится в лаборатории.',
+    discovery:'Объект был обнаружен в ████ году.',
+    research:'SCP-016 изучается.',
+    behavior:'Вирус агрессивен.',
+    properties:['Разумный вирус','Изменение ДНК'],
+    incidents:['Инцидент 016-А: Вирус мутировал.'],
+    reports:['Д-р █████: «Он думает.»'],
+    docs:['Документ 016-1: Протокол содержания (уровень 5)'],
+    secretNotes:'S C P - 0 1 6 м о ж е т б ы т ь с в я з а н с S C P - 0 0 8 .',
+    lastUpdated:'2025-02-02'
+  },
+  { id:'scp-015', num:'SCP-015', name:'Трубы', objectClass:'Euclid', threat:'Средний', status:'Содержится', iconType:'pipes',
+    desc:'SCP-015 — система труб, которая растёт и может быть опасной.',
+    containment:'SCP-015 содержится в зоне.',
+    discovery:'Объект был обнаружен в ████ году.',
+    research:'SCP-015 изучается.',
+    behavior:'Трубы растут.',
+    properties:['Растущие трубы'],
+    incidents:['Инцидент 015-А: Трубы прорвали стену.'],
+    reports:['Д-р █████: «Они везде.»'],
+    docs:['Документ 015-1: Протокол содержания (уровень 3)'],
+    secretNotes:'S C P - 0 1 5 м о ж е т б ы т ь с в я з а н с S C P - 1 0 6 .',
+    lastUpdated:'2025-01-07'
+  },
+  { id:'scp-2521', num:'SCP-2521', name:'●●|●●●●●|●●|●', objectClass:'Keter', threat:'Высокий', status:'Содержится', iconType:'redacted',
+    desc:'SCP-2521 — сущность, которая не может быть описана словами. Любая попытка описать её приводит к исчезновению информации.',
+    containment:'SCP-2521 содержится в зоне.',
+    discovery:'Неизвестно.',
+    research:'Неизвестно.',
+    behavior:'Неизвестно.',
+    properties:['Неописуемость'],
+    incidents:['Инцидент 2521-А: Информация удалена.'],
+    reports:['Д-р █████: «Не говорите о нём.»'],
+    docs:['Документ 2521-1: Протокол содержания (уровень 5)'],
+    secretNotes:'S C P - 2 5 2 1 н е л ь з я о п и с а т ь .',
+    lastUpdated:'2025-01-01'
+  },
+  { id:'scp-1471', num:'SCP-1471', name:'MalO ver1.0.0', objectClass:'Euclid', threat:'Средний', status:'Содержится', iconType:'malo',
+    desc:'SCP-1471 — приложение, которое показывает пользователю изображение существа. Оно может быть опасным.',
+    containment:'SCP-1471 содержится в изолированном устройстве.',
+    discovery:'Объект был обнаружен в ████ году.',
+    research:'SCP-1471 изучается.',
+    behavior:'Приложение работает.',
+    properties:['Приложение','Изображение'],
+    incidents:['Инцидент 1471-А: Пользователь увидел существо.'],
+    reports:['Д-р █████: «Не устанавливайте его.»'],
+    docs:['Документ 1471-1: Протокол содержания (уровень 2)'],
+    secretNotes:'S C P - 1 4 7 1 м о ж е т б ы т ь с в я з а н с S C P - 0 9 6 .',
+    lastUpdated:'2025-01-13'
+  },
+  { id:'scp-3008', num:'SCP-3008', name:'Бесконечная ИКЕА', objectClass:'Euclid', threat:'Средний', status:'Содержится', iconType:'ikea',
+    desc:'SCP-3008 — бесконечный магазин ИКЕА, в котором живут люди. Он опасен.',
+    containment:'SCP-3008 содержится в зоне.',
+    discovery:'Объект был обнаружен в ████ году.',
+    research:'SCP-3008 изучается.',
+    behavior:'Магазин бесконечен.',
+    properties:['Бесконечный магазин','Люди'],
+    incidents:['Инцидент 3008-А: Люди потерялись.'],
+    reports:['Д-р █████: «Это лабиринт.»'],
+    docs:['Документ 3008-1: Протокол содержания (уровень 3)'],
+    secretNotes:'S C P - 3 0 0 8 м о ж е т б ы т ь с в я з а н с S C P - 0 8 7 .',
+    lastUpdated:'2025-01-24'
+  },
+  { id:'scp-5000', num:'SCP-5000', name:'Почему?', objectClass:'Keter', threat:'Критический', status:'Содержится', iconType:'why',
+    desc:'SCP-5000 — событие, которое привело к концу света. Оно строго засекречено.',
+    containment:'SCP-5000 содержится в зоне О5.',
+    discovery:'Неизвестно.',
+    research:'Неизвестно.',
+    behavior:'Неизвестно.',
+    properties:['Конец света'],
+    incidents:['Инцидент 5000-А: Событие произошло.'],
+    reports:['Совет O5: «Почему?»'],
+    docs:['Документ 5000-1: Протокол содержания (уровень 5)'],
+    secretNotes:'S C P - 5 0 0 0 — э т о к о н е ц .',
+    lastUpdated:'2025-02-11'
   }
+];
 
-  let savedTheme = 'light';
-  try { savedTheme = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); } catch (e) {}
-  applyTheme(savedTheme);
+// Классы, уровни допуска, инциденты, персонал, комплексы, эксперименты, журнал (расширенные)
+const CLASSES = [
+  { name:'Safe', color:'#4a4', desc:'Легко и безопасно содержится. Однако это не значит, что объект не опасен при активации.' },
+  { name:'Euclid', color:'var(--amber)', desc:'Требует больше ресурсов для содержания, или содержание не всегда надёжно.' },
+  { name:'Keter', color:'var(--red)', desc:'Очень сложно содержится. Меры содержания сложны и масштабны.' },
+  { name:'Thaumiel', color:'var(--purple)', desc:'Используется Фондом для сдерживания других аномалий.' },
+  { name:'Apollyon', color:'#ff0000', desc:'Не может быть сдержан и является причиной угрозы конца света.' },
+  { name:'Neutralized', color:'#555', desc:'Был намеренно или случайно уничтожен, либо утратил аномальные свойства.' },
+  { name:'Explained', color:'var(--blue)', desc:'Полностью понят и объяснён наукой.' }
+];
 
-  themeToggle.addEventListener('click', () => {
-    applyTheme(html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
-  });
+const CLEARANCE_LEVELS = [
+  { level:0, name:'Для общего пользования', desc:'Сотрудники без доступа к аномальным объектам.' },
+  { level:1, name:'Для служебного пользования', desc:'Сотрудники, работающие вблизи аномалий, но без прямого доступа.' },
+  { level:2, name:'Для ограниченного пользования', desc:'Служба безопасности и научные сотрудники с доступом к базовой информации.' },
+  { level:3, name:'Секретно', desc:'Старшие сотрудники безопасности и науки с доступом к подробной информации.' },
+  { level:4, name:'Совершенно секретно', desc:'Старший управленческий персонал. Доступ ко всей информации.' },
+  { level:5, name:'Таумиэль', desc:'Высшее руководство Фонда (Совет O5).' }
+];
 
-  /* ============ TRANSFORMS ============ */
-  function mapChars(str, mapper) {
-    return Array.from(str).map(mapper).join('');
-  }
+const INCIDENTS = [
+  { id:'INC-173-A', title:'Прорыв содержания SCP-173', date:'2004-05-12', desc:'В Зоне 19 произошёл прорыв содержания SCP-173. Погибло 2 сотрудника.', status:'Закрыт' },
+  { id:'INC-682-A', title:'Прорыв содержания SCP-682', date:'2009-08-23', desc:'SCP-682 прорвал содержание, разрушив несколько уровней Зоны 19. Погибло 12 сотрудников.', status:'Закрыт' },
+  { id:'INC-106-A', title:'Исчезновение группы МОГ', date:'2012-11-04', desc:'Группа МОГ, исследовавшая карманное измерение SCP-106, пропала без вести.', status:'Открыт' },
+  { id:'INC-096-A', title:'Инцидент с фотографией SCP-096', date:'2014-02-17', desc:'Сотрудник увидел лицо SCP-096 на фотографии. Объект впал в ярость, погиб 1 человек.', status:'Закрыт' },
+  { id:'INC-049-A', title:'Превращение сотрудников в SCP-049-2', date:'2016-07-09', desc:'SCP-049 провёл «лечение» трёх сотрудников, превратив их в SCP-049-2.', status:'Закрыт' },
+  { id:'INC-435-A', title:'Активация протокола 435-XK-Альфа', date:'2020-01-30', desc:'Зафиксировано движение SCP-435-2 в направлении SCP-435-1.', status:'Закрыт' },
+  { id:'INC-999-A', title:'Инцидент с SCP-999', date:'2021-06-15', desc:'SCP-999 случайно вызвал массовую эйфорию у персонала.', status:'Закрыт' },
+  { id:'INC-939-A', title:'Атака SCP-939', date:'2022-03-22', desc:'Стая SCP-939 атаковала группу МОГ. Пострадало 3 сотрудника.', status:'Открыт' }
+];
 
-  const SMALL_CAPS = {
-    a:'ᴀ',b:'ʙ',c:'ᴄ',d:'ᴅ',e:'ᴇ',f:'ꜰ',g:'ɢ',h:'ʜ',i:'ɪ',j:'ᴊ',k:'ᴋ',l:'ʟ',m:'ᴍ',
-    n:'ɴ',o:'ᴏ',p:'ᴘ',q:'ǫ',r:'ʀ',s:'s',t:'ᴛ',u:'ᴜ',v:'ᴠ',w:'ᴡ',x:'x',y:'ʏ',z:'ᴢ'
-  };
+const PERSONNEL = [
+  { name:'Д-р █████', role:'Старший исследователь', clearance:4, site:'Зона 19', status:'Активен' },
+  { name:'Агент ███', role:'Полевой агент', clearance:3, site:'Мобильная', status:'Активен' },
+  { name:'Д-р София Ли', role:'Исследователь SCP-049', clearance:3, site:'Зона 19', status:'Активен' },
+  { name:'Командир МОГ-7', role:'Командир МОГ', clearance:4, site:'Зона 19', status:'Активен' },
+  { name:'Д-р Алексей Волков', role:'Психолог', clearance:2, site:'Зона 17', status:'Активен' },
+  { name:'Инженер ███', role:'Инженер систем содержания', clearance:3, site:'Зона 19', status:'В отпуске' },
+  { name:'Д-р Мария Соколова', role:'Исследователь SCP-096', clearance:3, site:'Зона 19', status:'Активен' },
+  { name:'Сотрудник ████', role:'Служба безопасности', clearance:2, site:'Зона 17', status:'Активен' },
+  { name:'Д-р Джеймс Харт', role:'Исследователь SCP-682', clearance:4, site:'Зона 19', status:'Активен' },
+  { name:'Агент Кейт', role:'Агент по сдерживанию', clearance:3, site:'Мобильная', status:'Активен' }
+];
 
-  function toFullwidth(s) {
-    return mapChars(s, c => {
-      const code = c.charCodeAt(0);
-      if (code >= 33 && code <= 126) return String.fromCharCode(code + 0xFEE0);
-      if (code === 32) return '\u2003';
-      return c;
-    });
-  }
+const SITES = [
+  { id:'site-19', name:'Зона 19', lat:38.8977, lng:-77.0365, location:'США, [ДАННЫЕ УДАЛЕНЫ]', desc:'Крупнейший исследовательский комплекс Фонда. Содержит множество объектов класса Keter и Euclid.', status:'Активен' },
+  { id:'site-17', name:'Зона 17', lat:55.7558, lng:37.6173, location:'Россия, [ДАННЫЕ УДАЛЕНЫ]', desc:'Исследовательский комплекс, специализирующийся на меметических и психологических аномалиях.', status:'Активен' },
+  { id:'site-13', name:'Зона 13', lat:45.4215, lng:-75.6972, location:'Канада, [ДАННЫЕ УДАЛЕНЫ]', desc:'Комплекс лёгкого содержания и архивов.', status:'Активен' },
+  { id:'area-12', name:'Зона 12', lat:-33.8688, lng:151.2093, location:'Австралия, [ДАННЫЕ УДАЛЕНЫ]', desc:'Изолированный комплекс для содержания особо опасных объектов.', status:'Активен' },
+  { id:'site-64', name:'Зона 64', lat:51.5074, lng:-0.1278, location:'Великобритания, [ДАННЫЕ УДАЛЕНЫ]', desc:'Комплекс, специализирующийся на исследованиях временных аномалий.', status:'На карантине' }
+];
 
-  function toCircled(s) {
-    return mapChars(s, c => {
-      const code = c.charCodeAt(0);
-      if (code >= 97 && code <= 122) return String.fromCharCode(code - 97 + 0x24D0);
-      if (code >= 65 && code <= 90) return String.fromCharCode(code - 65 + 0x24B6);
-      if (code >= 48 && code <= 57) return String.fromCharCode(code - 48 + 0x2460);
-      return c;
-    });
-  }
+const EXPERIMENTS = [
+  { id:'EXP-173-01', subject:'SCP-173', date:'2005-03-10', desc:'Тест на скорость перемещения при потере зрительного контакта.', result:'Успешно' },
+  { id:'EXP-682-01', subject:'SCP-682', date:'2008-09-12', desc:'Попытка уничтожения с помощью кислоты.', result:'Провал' },
+  { id:'EXP-049-01', subject:'SCP-049', date:'2011-05-22', desc:'Изучение «Чумы» путём анализа образцов.', result:'Частично' },
+  { id:'EXP-096-01', subject:'SCP-096', date:'2013-11-08', desc:'Попытка усыпления в состоянии ярости.', result:'Провал' },
+  { id:'EXP-055-01', subject:'SCP-055', date:'2015-02-14', desc:'Попытка записать информацию об объекте.', result:'Неизвестно' },
+  { id:'EXP-999-01', subject:'SCP-999', date:'2017-08-03', desc:'Взаимодействие с персоналом.', result:'Успешно' },
+  { id:'EXP-131-01', subject:'SCP-131', date:'2018-04-19', desc:'Наблюдение за поведением.', result:'Успешно' }
+];
 
-  function toSmallCaps(s) {
-    return mapChars(s.toLowerCase(), c => SMALL_CAPS[c] || c);
-  }
+const BREACH_LOG = [
+  { time:'2024-12-01 03:17', level:'err', msg:'НАРУШЕНИЕ СОДЕРЖАНИЯ: SCP-682. Протоколы сдерживания активированы.' },
+  { time:'2024-12-01 03:22', level:'warn', msg:'МОГ-7 направлена в сектор B-4.' },
+  { time:'2024-12-01 03:45', level:'ok', msg:'SCP-682 возвращён в камеру. Содержание восстановлено.' },
+  { time:'2024-12-05 14:02', level:'warn', msg:'Несанкционированный доступ к документам SCP-096.' },
+  { time:'2024-12-07 09:30', level:'err', msg:'Сбой системы освещения в камере SCP-435-1.' },
+  { time:'2024-12-07 09:35', level:'ok', msg:'Резервные генераторы активированы. Освещение восстановлено.' },
+  { time:'2024-12-10 11:20', level:'warn', msg:'SCP-939 проявляет повышенную активность.' },
+  { time:'2024-12-12 16:45', level:'err', msg:'Прорыв SCP-106. МОГ направлена в сектор C-2.' },
+  { time:'2024-12-12 17:10', level:'ok', msg:'SCP-106 возвращён в камеру.' }
+];
 
-  function toMono(s) {
-    return mapChars(s, c => {
-      const code = c.charCodeAt(0);
-      if (code >= 65 && code <= 90) return String.fromCodePoint(code - 65 + 0x1D670);
-      if (code >= 97 && code <= 122) return String.fromCodePoint(code - 97 + 0x1D68A);
-      if (code >= 48 && code <= 57) return String.fromCodePoint(code - 48 + 0x1D7F6);
-      return c;
-    });
-  }
+// ========== ГЕНЕРАТОР SVG-ИЗОБРАЖЕНИЙ ==========
+const ImageGen = {
+  // Палитры для разных типов объектов
+  palettes: {
+    statue: ['#2a2a2a','#1a1a1a','#3a3a3a'],
+    reptile: ['#1a2a1a','#0a1a0a','#2a3a2a'],
+    plague: ['#1a1a2a','#0a0a1a','#2a2a3a'],
+    oldman: ['#2a1a1a','#1a0a0a','#3a2a2a'],
+    shy: ['#1a1a1a','#0a0a0a','#2a2a2a'],
+    unknown: ['#0a0a0a','#050505','#1a1a1a'],
+    slime: ['#2a1a0a','#1a0a00','#3a2a1a'],
+    eyepod: ['#1a2a2a','#0a1a1a','#2a3a3a'],
+    bear: ['#2a1a1a','#1a0a0a','#3a2a2a'],
+    ai: ['#1a1a2a','#0a0a1a','#2a2a3a'],
+    mask: ['#2a2a2a','#1a1a1a','#3a3a3a'],
+    voices: ['#1a1a1a','#0a0a0a','#2a2a2a'],
+    sleep: ['#1a1a2a','#0a0a1a','#2a2a3a'],
+    stairs: ['#1a1a1a','#0a0a0a','#2a2a2a'],
+    virus: ['#1a2a1a','#0a1a0a','#2a3a2a'],
+    pill: ['#1a2a1a','#0a1a0a','#2a3a2a'],
+    coffee: ['#2a1a0a','#1a0a00','#3a2a1a'],
+    god: ['#2a2a1a','#1a1a0a','#3a3a2a'],
+    monster: ['#1a1a1a','#0a0a0a','#2a2a2a'],
+    space: ['#0a0a1a','#050510','#1a1a2a'],
+    future: ['#1a1a1a','#0a0a0a','#2a2a2a'],
+    factory: ['#2a1a1a','#1a0a0a','#3a2a2a'],
+    destroyer: ['#1a1a1a','#0a0a0a','#2a2a2a'],
+    gorilla: ['#1a1a1a','#0a0a0a','#2a2a2a'],
+    hurt: ['#2a1a1a','#1a0a0a','#3a2a2a'],
+    blackbody: ['#0a0a0a','#050505','#1a1a1a'],
+    satellite: ['#1a1a2a','#0a0a1a','#2a2a3a'],
+    proposal: ['#2a2a1a','#1a1a0a','#3a3a2a'],
+    bag: ['#2a1a1a','#1a0a0a','#3a2a2a'],
+    smartvirus: ['#1a2a1a','#0a1a0a','#2a3a2a'],
+    pipes: ['#2a2a2a','#1a1a1a','#3a3a3a'],
+    redacted: ['#0a0a0a','#050505','#1a1a1a'],
+    malo: ['#1a1a2a','#0a0a1a','#2a2a3a'],
+    ikea: ['#2a2a1a','#1a1a0a','#3a3a2a'],
+    why: ['#1a1a1a','#0a0a0a','#2a2a2a']
+  },
 
-  function toScript(s) {
-    return mapChars(s, c => {
-      const code = c.charCodeAt(0);
-      if (code >= 65 && code <= 90) return String.fromCodePoint(code - 65 + 0x1D4D0);
-      if (code >= 97 && code <= 122) return String.fromCodePoint(code - 97 + 0x1D4EA);
-      return c;
-    });
-  }
-
-  function toFraktur(s) {
-    return mapChars(s, c => {
-      const code = c.charCodeAt(0);
-      if (code >= 65 && code <= 90) return String.fromCodePoint(code - 65 + 0x1D504);
-      if (code >= 97 && code <= 122) return String.fromCodePoint(code - 97 + 0x1D51E);
-      return c;
-    });
-  }
-
-  /* ============ STYLES ============ */
-  const STYLES = [
-    // Стильные
-    { label: 'Wide',      cat: 'style',   fn: s => toFullwidth(s) },
-    { label: 'Circled',   cat: 'style',   fn: s => toCircled(s) },
-    { label: 'Small caps',cat: 'style',   fn: s => toSmallCaps(s) },
-    { label: 'Mono',      cat: 'style',   fn: s => toMono(s) },
-    { label: 'Script',    cat: 'style',   fn: s => toScript(s) },
-    { label: 'Fraktur',   cat: 'style',   fn: s => toFraktur(s) },
-
-    // Символы
-    { label: 'Stars',     cat: 'symbol',  fn: s => `★彡 ${s} 彡★` },
-    { label: 'Sparkle',   cat: 'symbol',  fn: s => `✦ ${s} ✦` },
-    { label: 'Japanese',  cat: 'symbol',  fn: s => `彡 ${s} 彡` },
-    { label: 'Wave',      cat: 'symbol',  fn: s => `～ ${s} ～` },
-
-    // Геймерские
-    { label: 'Lightning', cat: 'gaming',  fn: s => `⚡ ${s} ⚡` },
-    { label: 'Crown',     cat: 'gaming',  fn: s => `♛ ${s} ♛` },
-    { label: 'Fire',      cat: 'gaming',  fn: s => `🔥 ${s} 🔥` },
-    { label: 'Swords',    cat: 'gaming',  fn: s => `⚔ ${s} ⚔` },
-
-    // Милые
-    { label: 'Hearts',    cat: 'cute',    fn: s => `♡ ${s} ♡` },
-    { label: 'Aesthetic', cat: 'cute',    fn: s => `ʚ ${s} ɞ` },
-    { label: 'Flower',    cat: 'cute',    fn: s => `✿ ${s} ✿` },
-    { label: 'Angel',     cat: 'cute',    fn: s => `˚₊· ͟͟͞͞➳❥ ${s}` },
-
-    // Минимал
-    { label: 'Bracket',   cat: 'minimal', fn: s => `[ ${s} ]` },
-    { label: 'Dot',       cat: 'minimal', fn: s => `· ${s} ·` },
-    { label: 'Slash',     cat: 'minimal', fn: s => `/ ${s} /` },
-    { label: 'Dash',      cat: 'minimal', fn: s => `— ${s} —` },
-  ];
-
-  const CATEGORIES = [
-    { id: 'all',     label: 'Все' },
-    { id: 'style',   label: 'Стильные' },
-    { id: 'symbol',  label: 'Символы' },
-    { id: 'gaming',  label: 'Геймерские' },
-    { id: 'cute',    label: 'Милые' },
-    { id: 'minimal', label: 'Минимал' },
-  ];
-
-  /* ============ STATE ============ */
-  let currentInput = '';
-  let currentCat = 'all';
-  let favorites = [];
-  try { favorites = JSON.parse(localStorage.getItem('nickify-favorites') || '[]'); } catch (e) { favorites = []; }
-
-  /* ============ ELEMENTS ============ */
-  const input = document.getElementById('nick-input');
-  const resultsEl = document.getElementById('results');
-  const categoriesEl = document.getElementById('categories');
-  const demoEl = document.getElementById('demo');
-  const favBtn = document.getElementById('fav-btn');
-  const favCount = document.getElementById('fav-count');
-  const favModal = document.getElementById('favorites-modal');
-  const favoritesList = document.getElementById('favorites-list');
-  const modalClose = document.getElementById('modal-close');
-
-  /* ============ FAVORITES ============ */
-  function saveFavorites() {
-    try { localStorage.setItem('nickify-favorites', JSON.stringify(favorites)); } catch (e) {}
-    updateFavCount();
-  }
-
-  function updateFavCount() {
-    favCount.textContent = favorites.length;
-    favBtn.classList.toggle('has-items', favorites.length > 0);
-  }
-
-  function isFav(text) {
-    return favorites.includes(text);
-  }
-
-  function toggleFav(text) {
-    const idx = favorites.indexOf(text);
-    if (idx >= 0) favorites.splice(idx, 1);
-    else favorites.push(text);
-    saveFavorites();
-  }
-
-  function renderFavoritesModal() {
-    favoritesList.innerHTML = '';
-    if (favorites.length === 0) {
-      const empty = document.createElement('div');
-      empty.className = 'fav-empty';
-      empty.textContent = 'Пока ничего не сохранено. Нажми на сердечко рядом с ником.';
-      favoritesList.appendChild(empty);
-      return;
-    }
-    favorites.forEach(text => {
-      const item = document.createElement('div');
-      item.className = 'fav-item';
-
-      const span = document.createElement('div');
-      span.className = 'fav-item-text';
-      span.textContent = text;
-
-      const actions = document.createElement('div');
-      actions.style.display = 'flex';
-      actions.style.gap = '4px';
-
-      const copyBtn = document.createElement('button');
-      copyBtn.className = 'action-btn';
-      copyBtn.setAttribute('aria-label', 'Скопировать');
-      copyBtn.innerHTML = copyIcon();
-      copyBtn.addEventListener('click', () => copyText(text, copyBtn));
-
-      const removeBtn = document.createElement('button');
-      removeBtn.className = 'action-btn fav-active';
-      removeBtn.setAttribute('aria-label', 'Удалить из избранного');
-      removeBtn.innerHTML = heartIcon(true);
-      removeBtn.addEventListener('click', () => {
-        toggleFav(text);
-        renderFavoritesModal();
-        renderResults();
-      });
-
-      actions.appendChild(copyBtn);
-      actions.appendChild(removeBtn);
-      item.appendChild(span);
-      item.appendChild(actions);
-      favoritesList.appendChild(item);
-    });
-  }
-
-  favBtn.addEventListener('click', () => {
-    renderFavoritesModal();
-    favModal.classList.add('open');
-    document.body.style.overflow = 'hidden';
-  });
-
-  function closeModal() {
-    favModal.classList.remove('open');
-    document.body.style.overflow = '';
-  }
-
-  modalClose.addEventListener('click', closeModal);
-  favModal.addEventListener('click', (e) => {
-    if (e.target === favModal) closeModal();
-  });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeModal();
-  });
-
-  /* ============ ICONS ============ */
-  function copyIcon() {
-    return '<svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
-  }
-
-  function checkIcon() {
-    return '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>';
-  }
-
-  function heartIcon(filled) {
-    return `<svg viewBox="0 0 24 24" ${filled ? 'fill="currentColor"' : 'fill="none"'} stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`;
-  }
-
-  /* ============ COPY ============ */
-  async function copyText(text, btn) {
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch (e) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand('copy'); } catch (err) {}
-      document.body.removeChild(ta);
-    }
-    if (btn) {
-      const original = btn.innerHTML;
-      btn.innerHTML = checkIcon();
-      btn.classList.add('copied');
-      setTimeout(() => {
-        btn.innerHTML = original;
-        btn.classList.remove('copied');
-      }, 1400);
-    }
-  }
-
-  /* ============ RENDER CATEGORIES ============ */
-  function renderCategories() {
-    categoriesEl.innerHTML = '';
-    CATEGORIES.forEach(cat => {
-      const btn = document.createElement('button');
-      btn.className = 'cat-btn' + (cat.id === currentCat ? ' active' : '');
-      btn.textContent = cat.label;
-      btn.dataset.cat = cat.id;
-      btn.addEventListener('click', () => {
-        if (currentCat === cat.id) return;
-        currentCat = cat.id;
-        document.querySelectorAll('.cat-btn').forEach(b => b.classList.toggle('active', b.dataset.cat === cat.id));
-        renderResults(true);
-      });
-      categoriesEl.appendChild(btn);
-    });
-  }
-
-  /* ============ RENDER RESULTS ============ */
-  function renderResults(animate = false) {
-    const word = currentInput.trim();
-    resultsEl.innerHTML = '';
-
-    if (!word) {
-      const empty = document.createElement('div');
-      empty.className = 'empty-state';
-      empty.innerHTML = '<div class="empty-state-icon">✦</div><div>Введи ник выше — и здесь появятся варианты оформления.</div>';
-      resultsEl.appendChild(empty);
-      return;
-    }
-
-    const filtered = STYLES.filter(s => currentCat === 'all' || s.cat === currentCat);
-
-    filtered.forEach((style, i) => {
-      const text = style.fn(word);
-      const card = document.createElement('article');
-      card.className = 'result-card';
-      card.style.animationDelay = `${Math.min(i, 12) * 35}ms`;
-
-      const nick = document.createElement('div');
-      nick.className = 'nickname-text';
-      nick.textContent = text;
-
-      const footer = document.createElement('div');
-      footer.className = 'card-footer';
-
-      const label = document.createElement('div');
-      label.className = 'style-label';
-      label.textContent = style.label;
-
-      const actions = document.createElement('div');
-      actions.className = 'card-actions';
-
-      const favButton = document.createElement('button');
-      favButton.className = 'action-btn' + (isFav(text) ? ' fav-active' : '');
-      favButton.setAttribute('aria-label', 'Добавить в избранное');
-      favButton.innerHTML = heartIcon(isFav(text));
-      favButton.addEventListener('click', () => {
-        toggleFav(text);
-        const nowFav = isFav(text);
-        favButton.classList.toggle('fav-active', nowFav);
-        favButton.innerHTML = heartIcon(nowFav);
-      });
-
-      const copyButton = document.createElement('button');
-      copyButton.className = 'action-btn';
-      copyButton.setAttribute('aria-label', 'Копировать');
-      copyButton.innerHTML = copyIcon();
-      copyButton.addEventListener('click', () => copyText(text, copyButton));
-
-      actions.appendChild(favButton);
-      actions.appendChild(copyButton);
-
-      footer.appendChild(label);
-      footer.appendChild(actions);
-
-      card.appendChild(nick);
-      card.appendChild(footer);
-      resultsEl.appendChild(card);
-    });
-  }
-
-  /* ============ INPUT ============ */
-  let inputTimer = null;
-  input.addEventListener('input', () => {
-    currentInput = input.value;
-    if (currentInput.trim().length > 0) {
-      demoEl.classList.add('hidden');
-    } else {
-      demoEl.classList.remove('hidden');
-    }
-    clearTimeout(inputTimer);
-    inputTimer = setTimeout(() => renderResults(true), 60);
-  });
-
-  /* ============ REVEAL ON SCROLL ============ */
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('visible');
-        observer.unobserve(entry.target);
+  // Генерация SVG в data URI
+  generate(iconType, variant) {
+    const palette = this.palettes[iconType] || this.palettes.unknown;
+    const bg = palette[0];
+    const dark = palette[1];
+    const light = palette[2];
+    const seed = iconType.length + variant.length;
+    
+    // Базовые параметры для разных вариантов
+    let elements = '';
+    const w = 400, h = 300;
+    
+    // Общие элементы: шум, виньетка
+    const noise = `<filter id="noise${seed}"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>`;
+    const vignette = `<radialGradient id="vig${seed}"><stop offset="40%" stop-color="transparent"/><stop offset="100%" stop-color="#000" stop-opacity="0.9"/></radialGradient>`;
+    
+    if (variant === 'object') {
+      // Внешний вид объекта — силуэт или характерная форма
+      if (iconType === 'statue') {
+        elements = `<rect x="160" y="40" width="80" height="220" fill="${light}" opacity="0.3" rx="4"/>
+          <rect x="170" y="30" width="60" height="30" fill="${light}" opacity="0.2"/>
+          <circle cx="200" cy="80" r="30" fill="${light}" opacity="0.15"/>
+          <line x1="180" y1="100" x2="180" y2="240" stroke="${light}" stroke-width="2" opacity="0.4"/>
+          <line x1="220" y1="100" x2="220" y2="240" stroke="${light}" stroke-width="2" opacity="0.4"/>`;
+      } else if (iconType === 'reptile') {
+        elements = `<ellipse cx="200" cy="180" rx="120" ry="60" fill="${light}" opacity="0.2"/>
+          <ellipse cx="120" cy="160" rx="40" ry="30" fill="${light}" opacity="0.15"/>
+          <circle cx="100" cy="150" r="8" fill="#c44" opacity="0.6"/>
+          <path d="M80 180 Q60 200 40 190" stroke="${light}" stroke-width="4" fill="none" opacity="0.3"/>
+          <path d="M300 160 L340 140 L330 170 Z" fill="${light}" opacity="0.2"/>`;
+      } else if (iconType === 'plague') {
+        elements = `<path d="M170 60 Q200 20 230 60 L240 120 Q240 140 200 150 Q160 140 160 120 Z" fill="${light}" opacity="0.25"/>
+          <ellipse cx="200" cy="90" rx="25" ry="15" fill="#000" opacity="0.5"/>
+          <path d="M160 120 L140 200 L180 220 L220 220 L260 200 L240 120" fill="${light}" opacity="0.15"/>
+          <circle cx="180" cy="90" r="3" fill="#c44" opacity="0.8"/>
+          <circle cx="220" cy="90" r="3" fill="#c44" opacity="0.8"/>`;
+      } else if (iconType === 'shy') {
+        elements = `<path d="M180 60 Q200 30 220 60 L230 140 Q230 180 200 190 Q170 180 170 140 Z" fill="${light}" opacity="0.2"/>
+          <path d="M170 100 L140 140 L150 180" stroke="${light}" stroke-width="3" fill="none" opacity="0.3"/>
+          <path d="M230 100 L260 140 L250 180" stroke="${light}" stroke-width="3" fill="none" opacity="0.3"/>
+          <ellipse cx="200" cy="100" rx="15" ry="10" fill="#000" opacity="0.4"/>`;
+      } else if (iconType === 'ai') {
+        elements = `<rect x="120" y="80" width="160" height="140" fill="${light}" opacity="0.2" rx="4"/>
+          <rect x="140" y="100" width="120" height="80" fill="#0a0a0a" opacity="0.6"/>
+          <text x="200" y="160" text-anchor="middle" font-family="monospace" font-size="24" fill="#4a4" opacity="0.7">AI</text>
+          <circle cx="160" cy="240" r="10" fill="${light}" opacity="0.3"/>
+          <circle cx="240" cy="240" r="10" fill="${light}" opacity="0.3"/>`;
+      } else {
+        // Универсальный силуэт для остальных
+        elements = `<ellipse cx="200" cy="150" rx="80" ry="100" fill="${light}" opacity="0.15"/>
+          <circle cx="200" cy="90" r="30" fill="${light}" opacity="0.2"/>
+          <line x1="200" y1="120" x2="200" y2="220" stroke="${light}" stroke-width="2" opacity="0.3"/>`;
       }
+    } else if (variant === 'chamber') {
+      // Камера содержания — решётка, стены, пол
+      elements = `<rect x="40" y="40" width="320" height="220" fill="none" stroke="${light}" stroke-width="2" opacity="0.3" rx="2"/>
+        <line x1="40" y1="80" x2="360" y2="80" stroke="${light}" stroke-width="1" opacity="0.2"/>
+        <line x1="40" y1="120" x2="360" y2="120" stroke="${light}" stroke-width="1" opacity="0.2"/>
+        <line x1="40" y1="160" x2="360" y2="160" stroke="${light}" stroke-width="1" opacity="0.2"/>
+        <line x1="40" y1="200" x2="360" y2="200" stroke="${light}" stroke-width="1" opacity="0.2"/>
+        <line x1="40" y1="240" x2="360" y2="240" stroke="${light}" stroke-width="1" opacity="0.2"/>
+        <line x1="80" y1="40" x2="80" y2="260" stroke="${light}" stroke-width="1" opacity="0.2"/>
+        <line x1="120" y1="40" x2="120" y2="260" stroke="${light}" stroke-width="1" opacity="0.2"/>
+        <line x1="160" y1="40" x2="160" y2="260" stroke="${light}" stroke-width="1" opacity="0.2"/>
+        <line x1="200" y1="40" x2="200" y2="260" stroke="${light}" stroke-width="1" opacity="0.2"/>
+        <line x1="240" y1="40" x2="240" y2="260" stroke="${light}" stroke-width="1" opacity="0.2"/>
+        <line x1="280" y1="40" x2="280" y2="260" stroke="${light}" stroke-width="1" opacity="0.2"/>
+        <line x1="320" y1="40" x2="320" y2="260" stroke="${light}" stroke-width="1" opacity="0.2"/>
+        <rect x="180" y="240" width="40" height="20" fill="${light}" opacity="0.1"/>`;
+    } else if (variant === 'archive') {
+      // Архивная фотография — состаренный эффект, царапины, дата
+      elements = `<rect x="20" y="20" width="360" height="260" fill="none" stroke="${light}" stroke-width="1" opacity="0.2"/>
+        <line x1="30" y1="50" x2="370" y2="50" stroke="${light}" stroke-width="0.5" opacity="0.1"/>
+        <line x1="30" y1="80" x2="370" y2="80" stroke="${light}" stroke-width="0.5" opacity="0.1"/>
+        <line x1="30" y1="110" x2="370" y2="110" stroke="${light}" stroke-width="0.5" opacity="0.1"/>
+        <rect x="60" y="60" width="100" height="80" fill="${light}" opacity="0.05" transform="rotate(-2 110 100)"/>
+        <text x="200" y="260" text-anchor="middle" font-family="monospace" font-size="10" fill="${light}" opacity="0.3">ARCHIVE</text>`;
+    } else if (variant === 'facility') {
+      // Комплекс — коридор, двери
+      elements = `<rect x="60" y="60" width="280" height="180" fill="none" stroke="${light}" stroke-width="1" opacity="0.2"/>
+        <rect x="180" y="100" width="40" height="80" fill="#0a0a0a" stroke="${light}" stroke-width="1" opacity="0.3"/>
+        <circle cx="210" cy="140" r="3" fill="#4a4" opacity="0.5"/>
+        <line x1="60" y1="150" x2="180" y2="150" stroke="${light}" stroke-width="1" opacity="0.15"/>
+        <line x1="220" y1="150" x2="340" y2="150" stroke="${light}" stroke-width="1" opacity="0.15"/>
+        <text x="200" y="270" text-anchor="middle" font-family="monospace" font-size="9" fill="${light}" opacity="0.2">SECTOR B-4</text>`;
+    } else if (variant === 'camera') {
+      // Камера наблюдения — угол, шум, перекрестие
+      elements = `<rect x="40" y="40" width="320" height="220" fill="none" stroke="${light}" stroke-width="1" opacity="0.2"/>
+        <line x1="200" y1="40" x2="200" y2="260" stroke="${light}" stroke-width="0.5" opacity="0.1"/>
+        <line x1="40" y1="150" x2="360" y2="150" stroke="${light}" stroke-width="0.5" opacity="0.1"/>
+        <circle cx="200" cy="150" r="40" fill="none" stroke="${light}" stroke-width="0.5" opacity="0.1"/>
+        <text x="60" y="70" font-family="monospace" font-size="10" fill="#4a4" opacity="0.5">CAM-04</text>
+        <circle cx="340" cy="60" r="4" fill="#c44" opacity="0.7"/>`;
+    }
+    
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">
+      <defs>${noise}${vignette}</defs>
+      <rect width="${w}" height="${h}" fill="${bg}"/>
+      <rect width="${w}" height="${h}" fill="url(#vig${seed})"/>
+      ${elements}
+      <rect width="${w}" height="${h}" fill="#fff" filter="url(#noise${seed})" opacity="0.04"/>
+    </svg>`;
+    
+    return 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svg)));
+  }
+};
+  // ========== ЗВУКОВАЯ СИСТЕМА ==========
+const Sound = {
+  ctx: null, initialized: false,
+  enabled: true, ambientEnabled: true,
+  ambientVol: 0.2, effectsVol: 0.4,
+  ambientNodes: [], ambientGain: null, effectsGain: null, noiseNode: null,
+  
+  init() {
+    if (this.initialized) return;
+    try {
+      this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      this.effectsGain = this.ctx.createGain();
+      this.effectsGain.gain.value = this.effectsVol;
+      this.effectsGain.connect(this.ctx.destination);
+      this.ambientGain = this.ctx.createGain();
+      this.ambientGain.gain.value = this.ambientVol * 0.4;
+      this.ambientGain.connect(this.ctx.destination);
+      this.initialized = true;
+    } catch(e) { console.warn('AudioContext недоступен'); this.enabled = false; }
+  },
+  
+  ensure() {
+    if (!this.ctx) this.init();
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+  },
+  
+  toggle() {
+    this.enabled = document.getElementById('sound-toggle').checked;
+    if (!this.enabled) this.stopAll();
+    else this.ensure();
+    localStorage.setItem('scp_sound', this.enabled);
+  },
+  
+  toggleAmbient() {
+    this.ambientEnabled = document.getElementById('bg-toggle').checked;
+    if (this.ambientEnabled && this.enabled) this.startAmbient();
+    else this.stopAmbient();
+    localStorage.setItem('scp_bg', this.ambientEnabled);
+  },
+  
+  setAmbientVolume(v) {
+    this.ambientVol = v / 100;
+    document.getElementById('ambient-val').textContent = v + '%';
+    if (this.ambientGain) this.ambientGain.gain.value = this.ambientVol * 0.4;
+    localStorage.setItem('scp_ambient_vol', v);
+  },
+  
+  setEffectsVolume(v) {
+    this.effectsVol = v / 100;
+    document.getElementById('effects-val').textContent = v + '%';
+    if (this.effectsGain) this.effectsGain.gain.value = this.effectsVol;
+    localStorage.setItem('scp_effects_vol', v);
+  },
+  
+  play(freq, dur, type = 'sine', volMult = 1) {
+    if (!this.enabled || !this.initialized) return;
+    this.ensure();
+    try {
+      const o = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      o.type = type; o.frequency.value = freq;
+      g.gain.value = this.effectsVol * 0.15 * volMult;
+      o.connect(g); g.connect(this.effectsGain);
+      o.start();
+      o.stop(this.ctx.currentTime + dur);
+    } catch(e) {}
+  },
+  
+  playClick() { this.play(1200, 0.02, 'square', 0.3); },
+  playOpen() { this.play(600, 0.05, 'triangle'); setTimeout(() => this.play(900, 0.08, 'triangle'), 60); },
+  playAlert() {
+    this.play(300, 0.2, 'sawtooth', 0.8);
+    setTimeout(() => this.play(250, 0.2, 'sawtooth', 0.8), 180);
+    setTimeout(() => this.play(200, 0.3, 'sawtooth', 0.8), 360);
+  },
+  playRadio() {
+    if (!this.enabled || !this.initialized) return;
+    try {
+      const buf = this.ctx.createBuffer(1, this.ctx.sampleRate * 0.15, this.ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * 0.5;
+      const src = this.ctx.createBufferSource();
+      src.buffer = buf;
+      const g = this.ctx.createGain();
+      g.gain.value = this.effectsVol * 0.3;
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'bandpass'; filter.frequency.value = 1500;
+      src.connect(filter); filter.connect(g); g.connect(this.effectsGain);
+      src.start();
+    } catch(e) {}
+  },
+  playNotif() { this.play(880, 0.05, 'sine'); setTimeout(() => this.play(1100, 0.05, 'sine'), 60); },
+  playError() { this.play(150, 0.3, 'sawtooth', 0.6); },
+  playSuccess() { this.play(660, 0.05); setTimeout(() => this.play(880, 0.08), 60); },
+  
+  startAmbient() {
+    if (!this.enabled || !this.ambientEnabled || !this.initialized) return;
+    this.stopAmbient();
+    try {
+      // Низкочастотный гул
+      const hum1 = this.ctx.createOscillator();
+      const hum2 = this.ctx.createOscillator();
+      const humGain = this.ctx.createGain();
+      hum1.type = 'sine'; hum1.frequency.value = 55;
+      hum2.type = 'sine'; hum2.frequency.value = 82;
+      humGain.gain.value = this.ambientVol * 0.15;
+      hum1.connect(humGain); hum2.connect(humGain); humGain.connect(this.ambientGain);
+      hum1.start(); hum2.start();
+      
+      // Шум вентиляции
+      const buf = this.ctx.createBuffer(1, this.ctx.sampleRate * 4, this.ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * 0.3;
+      const noise = this.ctx.createBufferSource();
+      noise.buffer = buf; noise.loop = true;
+      const noiseFilter = this.ctx.createBiquadFilter();
+      noiseFilter.type = 'lowpass'; noiseFilter.frequency.value = 400;
+      const noiseGain = this.ctx.createGain();
+      noiseGain.gain.value = this.ambientVol * 0.1;
+      noise.connect(noiseFilter); noiseFilter.connect(noiseGain); noiseGain.connect(this.ambientGain);
+      noise.start();
+      
+      this.ambientNodes = [hum1, hum2, humGain, noise, noiseGain];
+      this.ambientGain.gain.value = this.ambientVol * 0.4;
+    } catch(e) { console.warn('Ambient error', e); }
+  },
+  
+  stopAmbient() {
+    this.ambientNodes.forEach(n => {
+      try { n.stop ? n.stop() : n.disconnect(); } catch(e) {}
     });
-  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    this.ambientNodes = [];
+  },
+  
+  stopAll() { this.stopAmbient(); }
+};
 
-  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+// ========== ВСПОМОГАТЕЛЬНЫЕ ==========
+function escapeHtml(str) {
+  if (str == null) return '';
+  return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
 
-  /* ============ INIT ============ */
-  updateFavCount();
-  renderCategories();
-  renderResults();
-})();
+// ========== ПРИЛОЖЕНИЕ ==========
+const App = {
+  currentView: 'home',
+  currentScp: null,
+  favorites: [],
+  history: [],
+  map: null,
+  cctvAnims: [],
+  intervals: [],
+  
+  init() {
+    this.loadState();
+    this.renderBoot();
+  },
+  
+  loadState() {
+    try { this.favorites = JSON.parse(localStorage.getItem('scp_favorites') || '[]'); } catch(e) { this.favorites = []; }
+    try { this.history = JSON.parse(localStorage.getItem('scp_history') || '[]'); } catch(e) { this.history = []; }
+    const savedSound = localStorage.getItem('scp_sound');
+    if (savedSound !== null) { Sound.enabled = savedSound === 'true'; document.getElementById('sound-toggle').checked = Sound.enabled; }
+    const savedBg = localStorage.getItem('scp_bg');
+    if (savedBg !== null) { Sound.ambientEnabled = savedBg === 'true'; document.getElementById('bg-toggle').checked = Sound.ambientEnabled; }
+    const savedAmbVol = localStorage.getItem('scp_ambient_vol');
+    if (savedAmbVol !== null) { Sound.ambientVol = savedAmbVol / 100; document.getElementById('ambient-volume').value = savedAmbVol; document.getElementById('ambient-val').textContent = savedAmbVol + '%'; }
+    const savedEffVol = localStorage.getItem('scp_effects_vol');
+    if (savedEffVol !== null) { Sound.effectsVol = savedEffVol / 100; document.getElementById('effects-volume').value = savedEffVol; document.getElementById('effects-val').textContent = savedEffVol + '%'; }
+  },
+  
+  saveFavorites() { try { localStorage.setItem('scp_favorites', JSON.stringify(this.favorites)); } catch(e) {} },
+  saveHistory() { try { localStorage.setItem('scp_history', JSON.stringify(this.history.slice(0, 50))); } catch(e) {} },
+  
+  renderBoot() {
+    const log = document.getElementById('boot-log');
+    const bar = document.getElementById('boot-progress-bar');
+    const lines = [
+      { t: '> SCP FOUNDATION SECURE TERMINAL v4.7.2', c: '' },
+      { t: '> ИНИЦИАЛИЗАЦИЯ ФАЙЛОВОЙ СИСТЕМЫ...', c: '' },
+      { t: '> ПРОВЕРКА ЦЕЛОСТНОСТИ БАЗЫ ДАННЫХ... OK', c: 'ok' },
+      { t: '> ПОДКЛЮЧЕНИЕ К ЗАЩИЩЁННОМУ СЕРВЕРУ SCPNET...', c: '' },
+      { t: '> ШИФРОВАНИЕ КАНАЛА: AES-256... OK', c: 'ok' },
+      { t: '> ПРОВЕРКА УРОВНЯ ДОПУСКА... УРОВЕНЬ 4', c: 'ok' },
+      { t: '> ЗАГРУЗКА КАТАЛОГА SCP...', c: '' },
+      { t: '> ОБНАРУЖЕНО 35 АКТИВНЫХ ОБЪЕКТОВ', c: '' },
+      { t: '> ВНИМАНИЕ: ЗАФИКСИРОВАНО 2 АКТИВНЫХ НАРУШЕНИЯ', c: 'warn' },
+      { t: '> ЗАГРУЗКА ГЕОЛОКАЦИЙ КОМПЛЕКСОВ... OK', c: 'ok' },
+      { t: '> СИНХРОНИЗАЦИЯ С ЗОНОЙ 19...', c: '' },
+      { t: '> СИСТЕМА ГОТОВА.', c: 'ok' },
+      { t: '> ДОБРО ПОЖАЛОВАТЬ, СОТРУДНИК.', c: 'ok' }
+    ];
+    let i = 0;
+    const tick = () => {
+      if (i >= lines.length) {
+        setTimeout(() => {
+          document.getElementById('boot-screen').classList.add('hidden');
+          document.getElementById('app').classList.add('visible');
+          App.navigate('home');
+          App.startNotifications();
+          App.startActivityFeed();
+          App.startStaffMessages();
+        }, 400);
+        return;
+      }
+      const line = lines[i];
+      log.innerHTML += `<span class="${line.c}">${line.t}</span>\n`;
+      log.scrollTop = log.scrollHeight;
+      bar.style.width = ((i+1)/lines.length*100) + '%';
+      i++;
+      setTimeout(tick, 300 + Math.random() * 200);
+    };
+    tick();
+  },
+  
+  cleanup() {
+    if (this.map) { try { this.map.remove(); } catch(e) {} this.map = null; }
+    this.stopCCTV();
+    this.intervals.forEach(id => clearInterval(id));
+    this.intervals = [];
+  },
+  
+  navigate(view) {
+    this.cleanup();
+    this.currentView = view;
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+    Sound.playClick();
+    const c = document.getElementById('content');
+    const handlers = {
+      home: this.renderHome, catalog: this.renderCatalog, classification: this.renderClassification,
+      clearance: this.renderClearance, incidents: this.renderIncidents, documents: this.renderDocuments,
+      personnel: this.renderPersonnel, sites: this.renderSites, map: this.renderMap,
+      cctv: this.renderCCTV, history: this.renderHistory, experiments: this.renderExperiments,
+      'breach-log': this.renderBreachLog, gallery: this.renderGallery, favorites: this.renderFavorites
+    };
+    if (handlers[view]) handlers[view].call(this, c);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  },
+  
+  // ========== ГЛАВНАЯ ==========
+  renderHome(c) {
+    const activeBreaches = INCIDENTS.filter(i => i.status === 'Открыт').length;
+    c.innerHTML = `
+      <div class="panel" style="text-align:center;padding:40px 20px;background:linear-gradient(180deg,var(--bg-panel) 0%,var(--bg-card) 100%);">
+        <div style="font-family:var(--font-mono);font-size:36px;font-weight:bold;letter-spacing:8px;color:var(--text-bright);">SCP <span style="color:var(--red)">FOUNDATION</span></div>
+        <div style="font-family:var(--font-mono);font-size:14px;letter-spacing:8px;color:var(--red);margin-top:8px;">SECURE. CONTAIN. PROTECT.</div>
+        <div style="margin-top:16px;font-family:var(--font-mono);font-size:11px;color:var(--text-dim);">ЗАЩИЩЁННЫЙ ТЕРМИНАЛ • УРОВЕНЬ 4 • СЕССИЯ АКТИВНА</div>
+        <div style="margin-top:12px;font-family:var(--font-mono);font-size:10px;color:var(--text-dim);">${new Date().toLocaleString('ru-RU')}</div>
+      </div>
+      <div class="grid-4">
+        <div class="stat-box"><div class="stat-value">${SCP_DATA.length}</div><div class="stat-label">Объектов в базе</div></div>
+        <div class="stat-box"><div class="stat-value red">${activeBreaches}</div><div class="stat-label">Нарушений содержания</div></div>
+        <div class="stat-box"><div class="stat-value">${PERSONNEL.length * 124}+</div><div class="stat-label">Сотрудников</div></div>
+        <div class="stat-box"><div class="stat-value green">${SITES.length}</div><div class="stat-label">Комплексов</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-title">Последние обновления базы</div>
+          ${SCP_DATA.slice().sort((a,b) => b.lastUpdated.localeCompare(a.lastUpdated)).slice(0,6).map(s => `
+            <div style="font-family:var(--font-mono);font-size:11px;padding:6px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;cursor:pointer;" onclick="App.openScp('${s.id}')">
+              <span style="color:var(--text-bright)">${s.num}</span>
+              <span style="color:var(--text-dim)">${s.lastUpdated}</span>
+            </div>
+          `).join('')}
+        </div>
+        <div class="panel">
+          <div class="panel-title">Статус системы</div>
+          <div style="font-family:var(--font-mono);font-size:11px;">
+            <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border);"><span>Сервер SCPNET</span><span style="color:#4a4">● ОНЛАЙН</span></div>
+            <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border);"><span>База данных</span><span style="color:#4a4">● СИНХРОНИЗИРОВАНА</span></div>
+            <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border);"><span>Уровень угрозы</span><span style="color:var(--amber)">● ПОВЫШЕННЫЙ</span></div>
+            <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border);"><span>Каналы связи</span><span style="color:#4a4">● ЗАШИФРОВАНЫ</span></div>
+            <div style="display:flex;justify-content:space-between;padding:4px 0;"><span>Последняя проверка</span><span>${new Date().toLocaleTimeString('ru-RU')}</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-title">Активные нарушения</div>
+          ${INCIDENTS.filter(i => i.status === 'Открыт').map(inc => `
+            <div style="padding:8px 0;border-bottom:1px solid var(--border);">
+              <div style="font-family:var(--font-mono);font-size:11px;color:var(--red);">${inc.id}</div>
+              <div style="font-size:12px;">${inc.title}</div>
+              <div style="font-size:10px;color:var(--text-dim);">${inc.date}</div>
+            </div>
+          `).join('') || '<div style="color:var(--text-dim);font-size:12px;">Нет активных нарушений</div>'}
+        </div>
+        <div class="panel">
+          <div class="panel-title">Быстрые действия</div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <button class="btn" onclick="App.navigate('catalog')">📁 Открыть каталог SCP</button>
+            <button class="btn" onclick="App.navigate('map')">🗺 Карта комплексов</button>
+            <button class="btn" onclick="App.navigate('cctv')">📹 Видеонаблюдение</button>
+            <button class="btn btn-primary" onclick="App.navigate('favorites')">★ Избранное (${this.favorites.length})</button>
+          </div>
+        </div>
+      </div>
+    `;
+  },
+  
+  // ========== КАТАЛОГ ==========
+  renderCatalog(c) {
+    c.innerHTML = `
+      <div class="panel">
+        <div class="panel-title">Каталог объектов SCP</div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
+          <input type="text" id="search-input" placeholder="Поиск по номеру или названию..." style="flex:1;min-width:200px;" oninput="App.filterCatalog()">
+          <select id="class-filter" onchange="App.filterCatalog()">
+            <option value="">Все классы</option>
+            ${CLASSES.map(cl => `<option value="${cl.name}">${cl.name}</option>`).join('')}
+          </select>
+          <select id="sort-select" onchange="App.filterCatalog()">
+            <option value="num">По номеру</option>
+            <option value="name">По названию</option>
+            <option value="class">По классу</option>
+            <option value="date">По дате обновления</option>
+          </select>
+        </div>
+        <div id="scp-list" class="scp-grid"></div>
+      </div>
+    `;
+    this.filterCatalog();
+  },
+  
+  filterCatalog() {
+    const q = (document.getElementById('search-input')?.value || '').toLowerCase();
+    const cls = document.getElementById('class-filter')?.value || '';
+    const sort = document.getElementById('sort-select')?.value || 'num';
+    let list = SCP_DATA.filter(s => {
+      const matchQ = !q || s.num.toLowerCase().includes(q) || s.name.toLowerCase().includes(q);
+      const matchC = !cls || s.objectClass === cls;
+      return matchQ && matchC;
+    });
+    list.sort((a,b) => {
+      if (sort === 'name') return a.name.localeCompare(b.name);
+      if (sort === 'class') return a.objectClass.localeCompare(b.objectClass);
+      if (sort === 'date') return b.lastUpdated.localeCompare(a.lastUpdated);
+      return a.num.localeCompare(b.num);
+    });
+    const container = document.getElementById('scp-list');
+    if (!container) return;
+    if (!list.length) { container.innerHTML = '<div style="color:var(--text-dim);padding:20px;">Объекты не найдены.</div>'; return; }
+    container.innerHTML = list.map(s => `
+      <div class="scp-card" onclick="App.openScp('${s.id}')">
+        <button class="fav-btn ${this.isFavorite(s.id)?'active':''}" onclick="event.stopPropagation();App.toggleFavorite('${s.id}')" title="В избранное">★</button>
+        <div class="scp-card-img">
+          <img src="${ImageGen.generate(s.iconType, 'object')}" alt="${escapeHtml(s.num)}" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;">
+          <div class="overlay"></div>
+        </div>
+        <div class="scp-card-body">
+          <div class="scp-card-num">${s.num}</div>
+          <div class="scp-card-name">${escapeHtml(s.name)}</div>
+          <div class="scp-card-meta">
+            <span class="tag ${s.objectClass.toLowerCase()}">${s.objectClass}</span>
+            <span class="tag">${escapeHtml(s.status)}</span>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  },
+  
+  isFavorite(id) { return this.favorites.includes(id); },
+  
+  toggleFavorite(id) {
+    const idx = this.favorites.indexOf(id);
+    if (idx >= 0) { this.favorites.splice(idx, 1); Sound.playClick(); }
+    else { this.favorites.push(id); Sound.playSuccess(); this.showNotif('Добавлено в избранное', 'ok'); }
+    this.saveFavorites();
+    if (this.currentView === 'catalog') this.filterCatalog();
+    else if (this.currentView === 'favorites') this.renderFavorites(document.getElementById('content'));
+  },
+  
+  addToHistory(id) {
+    this.history = this.history.filter(h => h !== id);
+    this.history.unshift(id);
+    this.saveHistory();
+  },
+  
+  getScpImages(scp) {
+    const id = scp.num.replace('SCP-', '').replace(/\D/g, '') || '000';
+    return [
+      { src: ImageGen.generate(scp.iconType, 'object'), caption: 'Внешний вид объекта', file: `FILE-${id}-01`, date: scp.lastUpdated, desc: `Фотография внешнего вида ${scp.num}.`, note: 'Изображение получено из архивов Фонда.' },
+      { src: ImageGen.generate(scp.iconType, 'chamber'), caption: 'Камера содержания', file: `FILE-${id}-02`, date: scp.lastUpdated, desc: `Камера содержания ${scp.num}.`, note: 'Снято с соблюдением протокола.' },
+      { src: ImageGen.generate(scp.iconType, 'archive'), caption: 'Архивная фотография', file: `FILE-${id}-03`, date: '1993-04-12', desc: `Архивный снимок ${scp.num}.`, note: 'Изображение частично повреждено.' },
+      { src: ImageGen.generate(scp.iconType, 'facility'), caption: 'Исследовательский комплекс', file: `FILE-${id}-04`, date: '2005-08-20', desc: `Комплекс, где содержится ${scp.num}.`, note: 'Фото сделано службой безопасности.' },
+      { src: ImageGen.generate(scp.iconType, 'camera'), caption: 'Камера наблюдения', file: `FILE-${id}-05`, date: '2020-01-15', desc: `Запись с камеры наблюдения ${scp.num}.`, note: 'Изображение размыто.' }
+    ];
+  },
+  
+  openScp(id) {
+    const s = SCP_DATA.find(x => x.id === id);
+    if (!s) return;
+    this.currentScp = s;
+    this.addToHistory(id);
+    Sound.playOpen();
+    const images = this.getScpImages(s);
+    const c = document.getElementById('content');
+    c.innerHTML = `
+      <div class="dossier">
+        <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;">
+          <button class="btn" onclick="App.navigate('catalog')">← В КАТАЛОГ</button>
+          <button class="btn ${this.isFavorite(id)?'btn-primary':''}" onclick="App.toggleFavorite('${id}')">★ ${this.isFavorite(id)?'В ИЗБРАННОМ':'В ИЗБРАННОЕ'}</button>
+        </div>
+        <div class="panel">
+          <div class="dossier-header">
+            <div>
+              <div class="dossier-title">${s.num}</div>
+              <div class="dossier-sub">${escapeHtml(s.name)} • Класс: <span class="tag ${s.objectClass.toLowerCase()}">${s.objectClass}</span></div>
+            </div>
+            <div style="text-align:right;font-family:var(--font-mono);font-size:11px;color:var(--text-dim);">
+              <div>Угроза: ${escapeHtml(s.threat)}</div>
+              <div>Статус: ${escapeHtml(s.status)}</div>
+              <div>Обновлено: ${s.lastUpdated}</div>
+            </div>
+          </div>
+          <div style="margin-bottom:16px;">
+            <img src="${images[0].src}" alt="${escapeHtml(s.num)}" style="width:100%;max-height:300px;object-fit:cover;border:1px solid var(--border);">
+          </div>
+          <div class="dossier-section"><h3>Описание</h3><p>${escapeHtml(s.desc)}</p></div>
+          <div class="dossier-section"><h3>Особые условия содержания</h3><p>${escapeHtml(s.containment)}</p></div>
+          <div class="dossier-section"><h3>История обнаружения</h3><p>${escapeHtml(s.discovery)}</p></div>
+          <div class="dossier-section"><h3>История исследований</h3><p>${escapeHtml(s.research)}</p></div>
+          <div class="dossier-section"><h3>Поведение объекта</h3><p>${escapeHtml(s.behavior)}</p></div>
+          <div class="dossier-section"><h3>Аномальные свойства</h3><ul>${s.properties.map(p => `<li>${escapeHtml(p)}</li>`).join('')}</ul></div>
+          <div class="dossier-section"><h3>Инциденты</h3><ul>${s.incidents.map(i => `<li>${escapeHtml(i)}</li>`).join('')}</ul></div>
+          <div class="dossier-section"><h3>Отчёты исследователей</h3><ul>${s.reports.map(r => `<li>${escapeHtml(r)}</li>`).join('')}</ul></div>
+          <div class="dossier-section"><h3>Документы</h3><ul>${s.docs.map(d => `<li>${escapeHtml(d)}</li>`).join('')}</ul></div>
+          <div class="dossier-section">
+            <h3>Секретные заметки</h3>
+            <p>${escapeHtml(s.secretNotes).split(' ').map(w => `<span class="redacted" onclick="this.classList.toggle('revealed');this.textContent=this.classList.contains('revealed')?this.dataset.w:'██████'" data-w="${w}">██████</span>`).join(' ')}</p>
+          </div>
+          <div class="dossier-section">
+            <h3>Архивные изображения</h3>
+            <div class="image-grid">
+              ${images.map((img, i) => `
+                <div class="image-thumb" onclick='App.openLightbox(${JSON.stringify(img.src).replace(/'/g, "\\'")}, ${JSON.stringify({caption:img.caption, file:img.file, date:img.date, desc:img.desc, note:img.note}).replace(/'/g, "\\'")})'>
+                  <div class="img-wrap"><img src="${img.src}" alt="${escapeHtml(img.caption)}" style="width:100%;height:100%;object-fit:cover;display:block;"></div>
+                  <div class="img-caption">${escapeHtml(img.caption)}<br><span style="color:var(--text-dim);">${img.file} • ${img.date}</span></div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  },
+  
+  openLightbox(src, info) {
+    document.getElementById('lb-img').innerHTML = `<img src="${src}" alt="archive" style="max-width:90vw;max-height:60vh;">`;
+    document.getElementById('lb-info').innerHTML = `
+      <div style="color:var(--text-bright);font-size:14px;margin-bottom:4px;">${escapeHtml(info.caption)}</div>
+      <div>Файл: ${escapeHtml(info.file)} • Дата: ${escapeHtml(info.date)}</div>
+      <div>${escapeHtml(info.desc)}</div>
+      <div style="color:var(--amber);margin-top:4px;">${escapeHtml(info.note)}</div>
+    `;
+    document.getElementById('lightbox').classList.add('open');
+    Sound.playOpen();
+  },
+  
+  closeLightbox() {
+    document.getElementById('lightbox').classList.remove('open');
+  },
+  
+  // ========== КЛАССИФИКАЦИЯ ==========
+  renderClassification(c) {
+    c.innerHTML = `
+      <div class="panel">
+        <div class="panel-title">Классификация объектов SCP</div>
+        <div class="grid-2">
+          ${CLASSES.map(cl => `
+            <div class="class-card ${cl.name.toLowerCase()}">
+              <h4 style="color:${cl.color}">${cl.name}</h4>
+              <p style="font-size:12px;color:var(--text-dim);">${cl.desc}</p>
+              <div style="margin-top:8px;font-family:var(--font-mono);font-size:10px;color:var(--text-dim);">Объектов: ${SCP_DATA.filter(s => s.objectClass === cl.name).length}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  },
+  
+  // ========== УРОВНИ ДОПУСКА + ИНТЕРАКТИВНЫЙ ДОСТУП ==========
+  renderClearance(c) {
+    c.innerHTML = `
+      <div class="panel">
+        <div class="panel-title">Уровни допуска персонала</div>
+        ${CLEARANCE_LEVELS.map(l => `
+          <div style="padding:12px 0;border-bottom:1px solid var(--border);">
+            <div style="font-family:var(--font-mono);font-size:14px;color:var(--text-bright);">Уровень ${l.level}: ${l.name}</div>
+            <div style="font-size:12px;color:var(--text-dim);margin-top:4px;">${l.desc}</div>
+          </div>
+        `).join('')}
+      </div>
+      <div class="panel">
+        <div class="panel-title">Интерактивная система доступа</div>
+        <p style="font-size:12px;color:var(--text-dim);margin-bottom:12px;">Введите код допуска для получения доступа к засекреченным материалам. Подсказка: используйте названия классов объектов (SAFE, EUCLID, KETER, THAUMIEL, O5).</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input type="text" id="access-code" placeholder="Код доступа..." style="flex:1;min-width:200px;" onkeydown="if(event.key==='Enter')App.attemptAccess()">
+          <button class="btn btn-primary" onclick="App.attemptAccess()">ПРОВЕРИТЬ ДОСТУП</button>
+        </div>
+        <div id="access-result" style="margin-top:16px;"></div>
+      </div>
+    `;
+  },
+  
+  attemptAccess() {
+    const input = document.getElementById('access-code');
+    const code = (input?.value || '').trim().toUpperCase();
+    const res = document.getElementById('access-result');
+    if (!res) return;
+    Sound.playClick();
+    const docs = {
+      'SAFE': { lvl: 1, text: 'ДОКУМЕНТ 500-1: Таблетки SCP-500 способны исцелить любую болезнь. Количество ограничено.' },
+      'EUCLID': { lvl: 2, text: 'ДОКУМЕНТ 049-2: SCP-049 способен превращать людей в SCP-049-2 путём хирургического вмешательства. Природа «Чумы» не установлена.' },
+      'KETER': { lvl: 3, text: 'ДОКУМЕНТ 682-1: SCP-682 проявляет признаки адаптации к любым известным средствам уничтожения. Полное уничтожение невозможно.' },
+      'THAUMIEL': { lvl: 4, text: 'ДОКУМЕНТ 001-1: SCP-001 — предложение, которое не должно быть раскрыто. Информация доступна только Совету O5.' },
+      'O5': { lvl: 5, text: 'ДОКУМЕНТ O5-001: СОВЕТ O5 ПРИКАЗ: Продолжать наблюдение за SCP-5000. Не допускать утечки информации.' }
+    };
+    const doc = docs[code];
+    if (doc) {
+      Sound.playSuccess();
+      res.innerHTML = `
+        <div style="border-left:3px solid #4a4;padding:12px;background:rgba(46,125,50,0.1);">
+          <div style="font-family:var(--font-mono);font-size:12px;color:#4a4;margin-bottom:6px;">✓ ДОСТУП РАЗРЕШЁН • УРОВЕНЬ ${doc.lvl}</div>
+          <div style="font-size:13px;">${escapeHtml(doc.text)}</div>
+        </div>
+      `;
+    } else {
+      Sound.playError();
+      res.innerHTML = `
+        <div style="border-left:3px solid var(--red);padding:12px;background:rgba(184,28,28,0.1);">
+          <div style="font-family:var(--font-mono);font-size:12px;color:var(--red);margin-bottom:6px;">✗ ДОСТУП ЗАПРЕЩЁН</div>
+          <div style="font-size:13px;color:var(--text-dim);">Неверный код доступа. Попытка зафиксирована в журнале.</div>
+        </div>
+      `;
+      this.showNotif('СИСТЕМА: Попытка несанкционированного доступа', 'alert');
+    }
+  },
+  
+  // ========== ИНЦИДЕНТЫ ==========
+  renderIncidents(c) {
+    c.innerHTML = `
+      <div class="panel">
+        <div class="panel-title">Архив инцидентов</div>
+        ${INCIDENTS.map(inc => `
+          <div style="padding:12px 0;border-bottom:1px solid var(--border);">
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+              <span style="font-family:var(--font-mono);font-size:13px;color:var(--text-bright);">${inc.id}</span>
+              <span class="tag ${inc.status === 'Открыт' ? 'keter' : 'safe'}">${inc.status}</span>
+            </div>
+            <div style="font-size:13px;margin-top:4px;">${escapeHtml(inc.title)}</div>
+            <div style="font-size:11px;color:var(--text-dim);margin-top:2px;">${inc.date} • ${escapeHtml(inc.desc)}</div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  },
+  
+  // ========== ДОКУМЕНТЫ ==========
+  renderDocuments(c) {
+    const docs = SCP_DATA.slice(0, 8);
+    c.innerHTML = `
+      <div class="panel">
+        <div class="panel-title">Секретные документы</div>
+        <p style="font-family:var(--font-mono);font-size:11px;color:var(--text-dim);margin-bottom:16px;">Нажмите на засекреченный фрагмент, чтобы раскрыть его.</p>
+        ${docs.map(s => `
+          <div style="padding:12px 0;border-bottom:1px solid var(--border);">
+            <div style="font-family:var(--font-mono);font-size:13px;color:var(--text-bright);">${s.num} — ${escapeHtml(s.docs[0] || 'Документ')}</div>
+            <div style="font-size:12px;margin-top:6px;line-height:2;">
+              ${escapeHtml(s.desc).split(' ').slice(0, 20).map(w => `<span class="redacted" onclick="this.classList.toggle('revealed');this.textContent=this.classList.contains('revealed')?this.dataset.w:'██████'" data-w="${w}">██████</span>`).join(' ')}
+            </div>
+            <div style="font-size:11px;color:var(--text-dim);margin-top:6px;">Подпись: <span class="redacted" onclick="this.classList.toggle('revealed');this.textContent=this.classList.contains('revealed')?'Д-р █████':'██████'">██████</span></div>
+            <div style="font-size:11px;color:var(--text-dim);">Дата: ${s.lastUpdated}</div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  },
+  
+  // ========== СОТРУДНИКИ ==========
+  renderPersonnel(c) {
+    c.innerHTML = `
+      <div class="panel">
+        <div class="panel-title">База сотрудников</div>
+        <div style="overflow-x:auto;">
+          <table style="width:100%;border-collapse:collapse;font-family:var(--font-mono);font-size:12px;">
+            <thead><tr style="border-bottom:1px solid var(--border);color:var(--red);text-align:left;">
+              <th style="padding:8px;">Имя</th><th style="padding:8px;">Должность</th><th style="padding:8px;">Допуск</th><th style="padding:8px;">Объект</th><th style="padding:8px;">Статус</th>
+            </tr></thead>
+            <tbody>
+              ${PERSONNEL.map(p => `<tr style="border-bottom:1px solid var(--border);">
+                <td style="padding:8px;color:var(--text-bright);">${escapeHtml(p.name)}</td>
+                <td style="padding:8px;">${escapeHtml(p.role)}</td>
+                <td style="padding:8px;">${p.clearance}</td>
+                <td style="padding:8px;">${escapeHtml(p.site)}</td>
+                <td style="padding:8px;color:${p.status==='Активен'?'#4a4':'var(--amber)'}">${p.status}</td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  },
+  
+  // ========== КОМПЛЕКСЫ ==========
+  renderSites(c) {
+    c.innerHTML = `
+      <div class="panel">
+        <div class="panel-title">Исследовательские комплексы</div>
+        <div class="grid-2">
+          ${SITES.map(s => `
+            <div class="class-card ${s.status==='Активен'?'safe':'keter'}">
+              <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+                <h4 style="color:var(--text-bright);">${s.name}</h4>
+                <span class="tag ${s.status==='Активен'?'safe':'keter'}">${s.status}</span>
+              </div>
+              <div style="font-size:11px;color:var(--text-dim);margin-top:4px;font-family:var(--font-mono);">${s.location}</div>
+              <div style="font-size:12px;margin-top:8px;">${s.desc}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  },
+  
+  // ========== КАРТА ==========
+  renderMap(c) {
+    c.innerHTML = `
+      <div class="panel">
+        <div class="panel-title">Интерактивная карта комплексов</div>
+        <div id="map-container" style="height:450px;border:1px solid var(--border);"></div>
+        <div style="margin-top:12px;display:flex;gap:16px;flex-wrap:wrap;font-family:var(--font-mono);font-size:11px;">
+          ${SITES.map(s => `<span><span style="display:inline-block;width:10px;height:10px;background:${s.status==='Активен'?'#4a4':'var(--amber)'};border-radius:50%;margin-right:6px;"></span>${s.name} — ${s.status}</span>`).join('')}
+        </div>
+      </div>
+    `;
+    setTimeout(() => this.initMap(), 100);
+  },
+  
+  initMap() {
+    if (this.map) { try { this.map.remove(); } catch(e) {} this.map = null; }
+    const container = document.getElementById('map-container');
+    if (!container || typeof L === 'undefined') {
+      if (container) container.innerHTML = '<div style="padding:20px;color:var(--text-dim);font-family:var(--font-mono);font-size:12px;">Загрузка карты невозможна. Проверьте соединение.</div>';
+      return;
+    }
+    try {
+      this.map = L.map('map-container', { zoomControl: true, attributionControl: false, worldCopyJump: true }).setView([20, 0], 2);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 6, minZoom: 2 }).addTo(this.map);
+      SITES.forEach(site => {
+        const icon = L.divIcon({ className: 'map-marker-custom', iconSize: [16, 16], iconAnchor: [8, 8] });
+        L.marker([site.lat, site.lng], { icon }).addTo(this.map).bindPopup(`
+          <div style="font-family:var(--font-mono);min-width:200px;">
+            <div style="color:#b81c1c;font-weight:bold;font-size:13px;">${site.name}</div>
+            <div style="color:#7a7a88;font-size:11px;margin-top:2px;">${site.location}</div>
+            <div style="margin-top:6px;font-size:12px;">${site.desc}</div>
+            <div style="margin-top:6px;color:${site.status==='Активен'?'#4a4':'#b8860b'};font-size:11px;">● ${site.status}</div>
+          </div>
+        `);
+      });
+    } catch(e) { console.warn('Map init error', e); }
+  },
+  
+  // ========== ВИДЕОНАБЛЮДЕНИЕ ==========
+  renderCCTV(c) {
+    const cams = [
+      { id: 'CAM-01', name: 'Зона 19 — Коридор B' },
+      { id: 'CAM-02', name: 'Зона 19 — Камера SCP-173' },
+      { id: 'CAM-03', name: 'Зона 17 — Лаборатория 4' },
+      { id: 'CAM-04', name: 'Зона 19 — Сектор C-2' },
+      { id: 'CAM-05', name: 'Зона 13 — Архив' },
+      { id: 'CAM-06', name: 'Зона 12 — Периметр' }
+    ];
+    c.innerHTML = `
+      <div class="panel">
+        <div class="panel-title">Видеонаблюдение (симуляция)</div>
+        <div class="cctv-grid">
+          ${cams.map(cam => `
+            <div class="cctv-feed">
+              <div class="cctv-label">${cam.id} • ${cam.name}</div>
+              <div class="cctv-rec"></div>
+              <canvas width="320" height="240"></canvas>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+    setTimeout(() => this.startCCTV(), 100);
+  },
+  
+  startCCTV() {
+    this.stopCCTV();
+    const canvases = document.querySelectorAll('.cctv-feed canvas');
+    canvases.forEach((canvas, idx) => {
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width, h = canvas.height;
+      let frame = 0;
+      const animate = () => {
+        // Шум
+        const imgData = ctx.createImageData(w, h);
+        for (let i = 0; i < imgData.data.length; i += 4) {
+          const v = Math.random() * 50;
+          imgData.data[i] = v;
+          imgData.data[i+1] = v;
+          imgData.data[i+2] = v + 15;
+          imgData.data[i+3] = 255;
+        }
+        ctx.putImageData(imgData, 0, 0);
+        // Сканлайны
+        ctx.fillStyle = 'rgba(0,0,0,0.3)';
+        for (let y = 0; y < h; y += 3) ctx.fillRect(0, y, w, 1);
+        // Сетка
+        ctx.strokeStyle = 'rgba(74,74,74,0.15)';
+        ctx.lineWidth = 1;
+        for (let x = 0; x < w; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+        for (let y = 0; y < h; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+        // Таймстамп
+        ctx.fillStyle = '#4a4';
+        ctx.font = '11px monospace';
+        ctx.fillText(new Date().toLocaleTimeString('ru-RU'), 8, h - 8);
+        ctx.fillText('REC', w - 40, 20);
+        // Мерцание
+        if (frame % 90 === 0) { ctx.fillStyle = 'rgba(184,28,28,0.15)'; ctx.fillRect(0, 0, w, h); }
+        frame++;
+        const id = requestAnimationFrame(animate);
+        canvas._animId = id;
+      };
+      animate();
+    });
+  },
+  
+  stopCCTV() {
+    document.querySelectorAll('.cctv-feed canvas').forEach(c => {
+      if (c._animId) cancelAnimationFrame(c._animId);
+    });
+  },
+  
+  // ========== ИСТОРИЯ ==========
+  renderHistory(c) {
+    c.innerHTML = `
+      <div class="panel">
+        <div class="panel-title">История Фонда</div>
+        <div style="font-size:13px;line-height:1.8;">
+          <p><strong style="color:var(--red);">Древность — XIX век:</strong> Отдельные группы и организации сталкиваются с аномалиями, но не имеют единой системы.</p>
+          <p><strong style="color:var(--red);">Начало XX века:</strong> Формируются первые предпосылки для создания организации, способной сдерживать аномалии.</p>
+          <p><strong style="color:var(--red);">████ год:</strong> Официальное основание Фонда SCP. Принят девиз «Secure. Contain. Protect.»</p>
+          <p><strong style="color:var(--red);">Середина XX века:</strong> Создание первых крупных комплексов содержания. Разработка протоколов сдерживания.</p>
+          <p><strong style="color:var(--red);">Конец XX века:</strong> Расширение сети комплексов. Начало систематического изучения меметических и пространственных аномалий.</p>
+          <p><strong style="color:var(--red);">XXI век:</strong> Совершенствование технологий содержания. Увеличение количества объектов класса Keter. Усиление мер безопасности.</p>
+        </div>
+      </div>
+    `;
+  },
+  
+  // ========== ЭКСПЕРИМЕНТЫ ==========
+  renderExperiments(c) {
+    c.innerHTML = `
+      <div class="panel">
+        <div class="panel-title">Архив экспериментов</div>
+        ${EXPERIMENTS.map(e => `
+          <div style="padding:12px 0;border-bottom:1px solid var(--border);">
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+              <span style="font-family:var(--font-mono);font-size:13px;color:var(--text-bright);">${e.id}</span>
+              <span class="tag ${e.result==='Провал'?'keter':e.result==='Успешно'?'safe':'euclid'}">${e.result}</span>
+            </div>
+            <div style="font-size:12px;margin-top:4px;">${escapeHtml(e.subject)} • ${e.date}</div>
+            <div style="font-size:11px;color:var(--text-dim);">${escapeHtml(e.desc)}</div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  },
+  
+  // ========== ЖУРНАЛ НАРУШЕНИЙ ==========
+  renderBreachLog(c) {
+    const log = [...BREACH_LOG].sort((a,b) => b.time.localeCompare(a.time));
+    c.innerHTML = `
+      <div class="panel">
+        <div class="panel-title">Журнал нарушений содержания</div>
+        ${log.map(l => `
+          <div class="log-entry">
+            <span class="time">${l.time}</span>
+            <span class="level ${l.level}">${l.level.toUpperCase()}</span>
+            <span>${escapeHtml(l.msg)}</span>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  },
+  
+  // ========== ГАЛЕРЕЯ ==========
+  renderGallery(c) {
+    const allImages = SCP_DATA.flatMap(s => {
+      const imgs = this.getScpImages(s);
+      return imgs.map(img => ({ ...img, scp: s.num, scpId: s.id }));
+    });
+    this._galleryImages = allImages;
+    c.innerHTML = `
+      <div class="panel">
+        <div class="panel-title">Галерея аномальных объектов (${allImages.length} изображений)</div>
+        <div class="image-grid">
+          ${allImages.map((img, i) => `
+            <div class="image-thumb" onclick="App.openGalleryImage(${i})">
+              <div class="img-wrap"><img src="${img.src}" alt="${escapeHtml(img.caption)}" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;"></div>
+              <div class="img-caption">${escapeHtml(img.caption)}<br><span style="color:var(--text-dim);">${img.scp} • ${img.file}</span></div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  },
+  
+  openGalleryImage(index) {
+    const img = this._galleryImages?.[index];
+    if (!img) return;
+    this.openLightbox(img.src, { caption: img.caption, file: img.file, date: img.date, desc: img.desc, note: img.note });
+  },
+  
+  // ========== ИЗБРАННОЕ ==========
+  renderFavorites(c) {
+    const favScps = this.favorites.map(id => SCP_DATA.find(s => s.id === id)).filter(Boolean);
+    const historyScps = this.history.map(id => SCP_DATA.find(s => s.id === id)).filter(Boolean);
+    c.innerHTML = `
+      <div class="panel">
+        <div class="panel-title">★ Избранные SCP (${favScps.length})</div>
+        ${favScps.length ? `<div class="scp-grid">${favScps.map(s => `
+          <div class="scp-card" onclick="App.openScp('${s.id}')">
+            <button class="fav-btn active" onclick="event.stopPropagation();App.toggleFavorite('${s.id}')">★</button>
+            <div class="scp-card-img"><img src="${ImageGen.generate(s.iconType, 'object')}" alt="${s.num}" style="width:100%;height:100%;object-fit:cover;display:block;"><div class="overlay"></div></div>
+            <div class="scp-card-body">
+              <div class="scp-card-num">${s.num}</div>
+              <div class="scp-card-name">${escapeHtml(s.name)}</div>
+              <div class="scp-card-meta"><span class="tag ${s.objectClass.toLowerCase()}">${s.objectClass}</span></div>
+            </div>
+          </div>
+        `).join('')}</div>` : '<div style="color:var(--text-dim);font-size:12px;">Нет избранных объектов. Нажмите ★ на карточке SCP, чтобы добавить.</div>'}
+      </div>
+      <div class="panel">
+        <div class="panel-title">История просмотров (${historyScps.length})</div>
+        ${historyScps.length ? historyScps.map(s => `
+          <div style="padding:8px 0;border-bottom:1px solid var(--border);cursor:pointer;display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:12px;" onclick="App.openScp('${s.id}')">
+            <span><span style="color:var(--text-bright)">${s.num}</span> — ${escapeHtml(s.name)}</span>
+            <span style="color:var(--text-dim)">${s.objectClass}</span>
+          </div>
+        `).join('') : '<div style="color:var(--text-dim);font-size:12px;">История пуста.</div>'}
+      </div>
+    `;
+  },
+  
+  // ========== УВЕДОМЛЕНИЯ ==========
+  showNotif(text, type = 'info') {
+    const n = document.createElement('div');
+    n.className = 'notif ' + (type === 'alert' ? 'alert' : type === 'ok' ? 'ok' : '');
+    n.textContent = text;
+    const cont = document.getElementById('notifications');
+    if (!cont) return;
+    cont.appendChild(n);
+    setTimeout(() => { n.style.transition = 'opacity 0.5s, transform 0.5s'; n.style.opacity = '0'; n.style.transform = 'translateX(100%)'; setTimeout(() => n.remove(), 500); }, 4500);
+  },
+  
+  startNotifications() {
+    const messages = [
+      { text: 'СИСТЕМА: Обновление базы данных завершено.', type: 'ok' },
+      { text: 'ВНИМАНИЕ: Зафиксирована попытка несанкционированного доступа.', type: 'alert' },
+      { text: 'СОТРУДНИК: Д-р █████ запросил доступ к SCP-096.', type: 'info' },
+      { text: 'СИСТЕМА: Проверка целостности содержания SCP-682...', type: 'info' },
+      { text: 'ПРЕДУПРЕЖДЕНИЕ: Уровень угрозы повышен до "Повышенный".', type: 'alert' },
+      { text: 'СИСТЕМА: Резервное копирование базы завершено.', type: 'ok' },
+      { text: 'МОГ: Группа МОГ-7 прибыла в Зону 19.', type: 'info' },
+      { text: 'СИСТЕМА: Обнаружена аномальная активность в секторе C-2.', type: 'alert' }
+    ];
+    const id = setInterval(() => {
+      if (Math.random() > 0.65) {
+        const m = messages[Math.floor(Math.random() * messages.length)];
+        this.showNotif(m.text, m.type);
+        if (m.type === 'alert') Sound.playWarning ? Sound.playWarning() : Sound.playAlert();
+      }
+    }, 14000);
+    this.intervals.push(id);
+  },
+  
+  startActivityFeed() {
+    // Дополнительная периодическая активность
+    const id = setInterval(() => {
+      if (this.currentView === 'breach-log' && Math.random() > 0.7) {
+        // Ложное событие в журнале
+      }
+    }, 30000);
+    this.intervals.push(id);
+  },
+  
+  startStaffMessages() {
+    const staffMessages = [
+      'СОТРУДНИК: «Кто-нибудь видел отчёт по SCP-096?»',
+      'СОТРУДНИК: «В секторе B-4 снова проблемы с освещением.»',
+      'СОТРУДНИК: «SCP-999 сегодня особенно активен.»',
+      'СОТРУДНИК: «Напоминание: завтра проверка содержания SCP-682.»',
+      'СОТРУДНИК: «Д-р █████ запросил дополнительную охрану.»',
+      'СОТРУДНИК: «Зона 17 на карантине. Не планируйте поездки.»
+    ];
+    const id = setInterval(() => {
+      if (Math.random() > 0.7) {
+        const msg = staffMessages[Math.floor(Math.random() * staffMessages.length)];
+        this.showNotif(msg, 'info');
+      }
+    }, 22000);
+    this.intervals.push(id);
+  }
+};
+
+// ========== ИНИЦИАЛИЗАЦИЯ ==========
+document.addEventListener('DOMContentLoaded', () => {
+  App.init();
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => App.navigate(btn.dataset.view));
+  });
+  // Инициализация звука при первом взаимодействии
+  let audioInitialized = false;
+  const initAudio = () => {
+    if (!audioInitialized && Sound.enabled) {
+      audioInitialized = true;
+      Sound.init();
+      if (Sound.ambientEnabled) Sound.startAmbient();
+    }
+  };
+  document.body.addEventListener('click', initAudio);
+  document.body.addEventListener('touchstart', initAudio, { passive: true });
+  document.body.addEventListener('keydown', initAudio);
+  // Lightbox закрытие
+  document.getElementById('lightbox').addEventListener('click', (e) => {
+    if (e.target.id === 'lightbox') App.closeLightbox();
+  });
+});
 </script>
 </body>
 </html>
