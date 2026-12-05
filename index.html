@@ -793,7 +793,7 @@ const BREACH_LOG = [
   { time:'2024-12-07 09:35', level:'ok', msg:'Генераторы активированы.' }
 ];
 
-// ========== ГЕНЕРАТОР SVG ==========
+// ========== ГЕНЕРАТОР SVG (оставлен для совместимости, но больше не используется для фото) ==========
 const ImageGen = {
   palettes: {
     statue: ['#2a2a2a','#1a1a1a','#3a3a3a'], reptile: ['#1a2a1a','#0a1a0a','#2a3a2a'],
@@ -842,8 +842,6 @@ const ImageGen = {
     }
 
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><defs>${noise}${vig}</defs><rect width="${w}" height="${h}" fill="${bg}"/><rect width="${w}" height="${h}" fill="url(#v${seed})"/>${el}<rect width="${w}" height="${h}" fill="#fff" filter="url(#n${seed})" opacity="0.04"/></svg>`;
-    
-    // Безопасное кодирование для мобильных устройств
     return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   }
 };
@@ -1097,7 +1095,7 @@ const App = {
       <div class="scp-card" onclick="App.openScp('${s.id}')">
         <button class="fav-btn ${this.isFavorite(s.id)?'active':''}" onclick="event.stopPropagation();App.toggleFavorite('${s.id}')" title="В избранное">★</button>
         <div class="scp-card-img">
-          <img src="${ImageGen.generate(s.iconType, 'object')}" alt="${escapeHtml(s.num)}" loading="lazy">
+          <img src="${this.getPrimaryImage(s)}" alt="${escapeHtml(s.num)}" loading="lazy">
           <div class="overlay"></div>
         </div>
         <div class="scp-card-body">
@@ -1123,14 +1121,50 @@ const App = {
   },
   addToHistory(id) { this.history = this.history.filter(h => h !== id); this.history.unshift(id); this.saveHistory(); },
   
+  getPrimaryImage(s) {
+    return this.getScpImages(s)[0].src;
+  },
+
   getScpImages(scp) {
     const id = scp.num.replace('SCP-', '').replace(/\D/g, '') || '000';
+    
+    // Прямые ссылки на реальные фотографии с Unsplash (бесплатная лицензия)
+    // Подобраны под тематику SCP: заброшенные лаборатории, тёмные коридоры, промышленность, камеры.
+    const photoPool = {
+      object: [
+        'https://images.unsplash.com/photo-1520694478166-daaaaec95b69?w=800&q=80', // заброшенная лаборатория
+        'https://images.unsplash.com/photo-1576086213369-97a306d36557?w=800&q=80', // биолаборатория
+        'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=800&q=80', // научное оборудование
+        'https://images.unsplash.com/photo-1532094349884-543bc11b234d?w=800&q=80'  // лаборатория
+      ],
+      chamber: [
+        'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=800&q=80', // тёмный бетонный коридор
+        'https://images.unsplash.com/photo-1509248961158-e54f6934749c?w=800&q=80', // промышленный коридор
+        'https://images.unsplash.com/photo-1554475901-4538ddfbccc2?w=800&q=80'  // заброшенное здание
+      ],
+      archive: [
+        'https://images.unsplash.com/photo-1581092160562-40aa08e78837?w=800&q=80', // архивные документы
+        'https://images.unsplash.com/photo-1568667256549-094345857637?w=800&q=80'  // старые бумаги
+      ],
+      facility: [
+        'https://images.unsplash.com/photo-1595078475328-1ab05d0a6a0e?w=800&q=80', // камеры на объекте
+        'https://images.unsplash.com/photo-1587293852726-70cdb56c2866?w=800&q=80'  // заброшенный завод
+      ],
+      camera: [
+        'https://images.unsplash.com/photo-1557597774-9d273605dfa9?w=800&q=80', // камера наблюдения
+        'https://images.unsplash.com/photo-1595078475328-1ab05d0a6a0e?w=800&q=80'  // CCTV
+      ]
+    };
+
+    const pick = (arr, seed) => arr[Math.abs(seed + arr.length) % arr.length];
+    const seed = scp.id.length;
+
     return [
-      { src: ImageGen.generate(scp.iconType, 'object'), caption: 'Внешний вид объекта', file: `FILE-${id}-01`, date: scp.lastUpdated, desc: `Фотография внешнего вида ${scp.num}.`, note: 'Изображение получено из архивов Фонда.' },
-      { src: ImageGen.generate(scp.iconType, 'chamber'), caption: 'Камера содержания', file: `FILE-${id}-02`, date: scp.lastUpdated, desc: `Камера содержания ${scp.num}.`, note: 'Снято с соблюдением протокола.' },
-      { src: ImageGen.generate(scp.iconType, 'archive'), caption: 'Архивная фотография', file: `FILE-${id}-03`, date: '1993-04-12', desc: `Архивный снимок ${scp.num}.`, note: 'Изображение частично повреждено.' },
-      { src: ImageGen.generate(scp.iconType, 'facility'), caption: 'Исследовательский комплекс', file: `FILE-${id}-04`, date: '2005-08-20', desc: `Комплекс, где содержится ${scp.num}.`, note: 'Фото сделано службой безопасности.' },
-      { src: ImageGen.generate(scp.iconType, 'camera'), caption: 'Камера наблюдения', file: `FILE-${id}-05`, date: '2020-01-15', desc: `Запись с камеры наблюдения ${scp.num}.`, note: 'Изображение размыто.' }
+      { src: pick(photoPool.object, seed), caption: 'Внешний вид объекта', file: `FILE-${id}-01`, date: scp.lastUpdated, desc: `Фотография внешнего вида ${scp.num}.`, note: 'Изображение получено из архивов Фонда.' },
+      { src: pick(photoPool.chamber, seed + 1), caption: 'Камера содержания', file: `FILE-${id}-02`, date: scp.lastUpdated, desc: `Камера содержания ${scp.num}.`, note: 'Снято с соблюдением протокола.' },
+      { src: pick(photoPool.archive, seed + 2), caption: 'Архивная фотография', file: `FILE-${id}-03`, date: '1993-04-12', desc: `Архивный снимок ${scp.num}.`, note: 'Изображение частично повреждено.' },
+      { src: pick(photoPool.facility, seed + 3), caption: 'Исследовательский комплекс', file: `FILE-${id}-04`, date: '2005-08-20', desc: `Комплекс, где содержится ${scp.num}.`, note: 'Фото сделано службой безопасности.' },
+      { src: pick(photoPool.camera, seed + 4), caption: 'Камера наблюдения', file: `FILE-${id}-05`, date: '2020-01-15', desc: `Запись с камеры наблюдения ${scp.num}.`, note: 'Изображение размыто.' }
     ];
   },
   
@@ -1375,7 +1409,7 @@ const App = {
     c.innerHTML = `
       <div class="panel">
         <div class="panel-title">★ Избранные SCP (${favScps.length})</div>
-        ${favScps.length ? `<div class="scp-grid">${favScps.map(s => `<div class="scp-card" onclick="App.openScp('${s.id}')"><button class="fav-btn active" onclick="event.stopPropagation();App.toggleFavorite('${s.id}')">★</button><div class="scp-card-img"><img src="${ImageGen.generate(s.iconType, 'object')}" alt="${s.num}"><div class="overlay"></div></div><div class="scp-card-body"><div class="scp-card-num">${s.num}</div><div class="scp-card-name">${escapeHtml(s.name)}</div><div class="scp-card-meta"><span class="tag ${s.objectClass.toLowerCase()}">${s.objectClass}</span></div></div></div>`).join('')}</div>` : '<div style="color:var(--text-dim);font-size:12px;">Нет избранных объектов.</div>'}
+        ${favScps.length ? `<div class="scp-grid">${favScps.map(s => `<div class="scp-card" onclick="App.openScp('${s.id}')"><button class="fav-btn active" onclick="event.stopPropagation();App.toggleFavorite('${s.id}')">★</button><div class="scp-card-img"><img src="${this.getPrimaryImage(s)}" alt="${s.num}"><div class="overlay"></div></div><div class="scp-card-body"><div class="scp-card-num">${s.num}</div><div class="scp-card-name">${escapeHtml(s.name)}</div><div class="scp-card-meta"><span class="tag ${s.objectClass.toLowerCase()}">${s.objectClass}</span></div></div></div>`).join('')}</div>` : '<div style="color:var(--text-dim);font-size:12px;">Нет избранных объектов.</div>'}
       </div>
       <div class="panel">
         <div class="panel-title">История просмотров (${historyScps.length})</div>
